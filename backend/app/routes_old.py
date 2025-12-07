@@ -349,10 +349,32 @@ async def get_todays_meetings_live():
             "success": True,
             "message": message,
             "date": datetime.now().date().isoformat(),
+            "date_label": "Today",
             "meetings": meetings
         }
     except Exception as e:
         logger.error(f"Failed to fetch today's meetings: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/data/tomorrows-meetings")
+async def get_tomorrows_meetings_live():
+    """Get tomorrow's race meetings from live sources"""
+    try:
+        from datetime import timedelta
+        meetings = await live_fetcher.fetch_tomorrows_meetings()
+        tomorrow = datetime.now().date() + timedelta(days=1)
+        
+        message = "Tomorrow's scheduled races. Full race cards typically available the day before."
+        
+        return {
+            "success": True,
+            "message": message,
+            "date": tomorrow.isoformat(),
+            "date_label": "Tomorrow",
+            "meetings": meetings
+        }
+    except Exception as e:
+        logger.error(f"Failed to fetch tomorrow's meetings: {e}")
         # Return sample data on error
         return {
             "success": True,
