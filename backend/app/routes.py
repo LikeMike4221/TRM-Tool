@@ -11,7 +11,7 @@ import logging
 from app.models import (
     User, UserCreate, UserLogin, Token, UserInDB,
     RaceData, HorseData, AnalysisRequest, AnalysisResult, HorseAnalysis,
-    SubscriptionTier, AnalysisSystem, SubscriptionCheckout, SubscriptionInfo
+    ChapterScore, SubscriptionTier, AnalysisSystem, SubscriptionCheckout, SubscriptionInfo
 )
 from app.auth import (
     verify_password, get_password_hash, create_access_token, 
