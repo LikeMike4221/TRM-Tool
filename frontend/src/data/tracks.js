@@ -12,18 +12,62 @@ export const RACING_COUNTRIES = [
 
 export const TRACKS_BY_COUNTRY = {
   AU: [
-    { name: 'Flemington', city: 'Melbourne', state: 'VIC', major: true },
+    // NSW - New South Wales
     { name: 'Randwick', city: 'Sydney', state: 'NSW', major: true },
+    { name: 'Rosehill Gardens', city: 'Sydney', state: 'NSW', major: true },
+    { name: 'Warwick Farm', city: 'Sydney', state: 'NSW', major: true },
+    { name: 'Canterbury Park', city: 'Sydney', state: 'NSW', major: true },
+    { name: 'Newcastle', city: 'Newcastle', state: 'NSW', major: false },
+    { name: 'Gosford', city: 'Gosford', state: 'NSW', major: false },
+    { name: 'Tamworth', city: 'Tamworth', state: 'NSW', major: false },
+    { name: 'Wagga Wagga', city: 'Wagga Wagga', state: 'NSW', major: false },
+    { name: 'Nowra', city: 'Nowra', state: 'NSW', major: false },
+    { name: 'Dubbo', city: 'Dubbo', state: 'NSW', major: false },
+    { name: 'Ballina', city: 'Ballina', state: 'NSW', major: false },
+    
+    // VIC - Victoria
+    { name: 'Flemington', city: 'Melbourne', state: 'VIC', major: true },
     { name: 'Caulfield', city: 'Melbourne', state: 'VIC', major: true },
-    { name: 'Rosehill', city: 'Sydney', state: 'NSW', major: true },
     { name: 'Moonee Valley', city: 'Melbourne', state: 'VIC', major: true },
+    { name: 'Sandown', city: 'Melbourne', state: 'VIC', major: true },
+    { name: 'Sale', city: 'Sale', state: 'VIC', major: false },
+    { name: 'Bendigo', city: 'Bendigo', state: 'VIC', major: false },
+    { name: 'Ballarat', city: 'Ballarat', state: 'VIC', major: false },
+    { name: 'Geelong', city: 'Geelong', state: 'VIC', major: false },
+    { name: 'Warrnambool', city: 'Warrnambool', state: 'VIC', major: false },
+    { name: 'Mildura', city: 'Mildura', state: 'VIC', major: false },
+    { name: 'Wangaratta', city: 'Wangaratta', state: 'VIC', major: false },
+    
+    // QLD - Queensland
     { name: 'Eagle Farm', city: 'Brisbane', state: 'QLD', major: true },
+    { name: 'Doomben', city: 'Brisbane', state: 'QLD', major: true },
+    { name: 'Corbould Park', city: 'Sunshine Coast', state: 'QLD', major: false },
+    { name: 'Gold Coast', city: 'Gold Coast', state: 'QLD', major: false },
+    { name: 'Toowoomba', city: 'Toowoomba', state: 'QLD', major: false },
+    { name: 'Bundaberg', city: 'Bundaberg', state: 'QLD', major: false },
+    { name: 'Mackay', city: 'Mackay', state: 'QLD', major: false },
+    { name: 'Townsville', city: 'Townsville', state: 'QLD', major: false },
+    
+    // SA - South Australia
     { name: 'Morphettville', city: 'Adelaide', state: 'SA', major: true },
+    { name: 'Port Augusta', city: 'Port Augusta', state: 'SA', major: false },
+    { name: 'Mount Gambier', city: 'Mount Gambier', state: 'SA', major: false },
+    { name: 'Gawler', city: 'Gawler', state: 'SA', major: false },
+    
+    // WA - Western Australia
     { name: 'Ascot', city: 'Perth', state: 'WA', major: true },
-    { name: 'Canterbury', city: 'Sydney', state: 'NSW', major: false },
-    { name: 'Sandown', city: 'Melbourne', state: 'VIC', major: false },
-    { name: 'Doomben', city: 'Brisbane', state: 'QLD', major: false },
-    { name: 'Warwick Farm', city: 'Sydney', state: 'NSW', major: false },
+    { name: 'Belmont Park', city: 'Perth', state: 'WA', major: true },
+    { name: 'Northam', city: 'Northam', state: 'WA', major: false },
+    { name: 'Bunbury', city: 'Bunbury', state: 'WA', major: false },
+    
+    // TAS - Tasmania
+    { name: 'Elwick', city: 'Hobart', state: 'TAS', major: true },
+    { name: 'Launceston', city: 'Launceston', state: 'TAS', major: false },
+    { name: 'Devonport', city: 'Devonport', state: 'TAS', major: false },
+    { name: 'Burnie', city: 'Burnie', state: 'TAS', major: false },
+    
+    // NT - Northern Territory
+    { name: 'Darwin', city: 'Darwin', state: 'NT', major: true },
   ],
   
   UK: [
