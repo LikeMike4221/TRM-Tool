@@ -53,6 +53,23 @@ export const Analysis = () => {
     }
   }, [user]);
 
+  // Update available tracks when country changes
+  useEffect(() => {
+    const tracks = getMajorTracks(selectedCountry);
+    setAvailableTracks(tracks);
+  }, [selectedCountry]);
+
+  const handleCountryChange = (countryCode) => {
+    setSelectedCountry(countryCode);
+    setTrack(''); // Clear current track
+    setShowTrackSelector(true);
+  };
+
+  const handleTrackSelect = (trackName) => {
+    setTrack(trackName);
+    setShowTrackSelector(false);
+  };
+
   const addHorse = () => {
     setHorses([...horses, { 
       name: '', barrier: '', weight: '', jockey: '', trainer: '', current_odds: '',
