@@ -149,7 +149,7 @@ async def run_analysis(
     current_user: User = Depends(get_current_user),
     db: AsyncIOMotorDatabase = Depends(get_db)
 ):
-    """Run racing analysis using 26-Chapter system"""
+    """Run racing analysis using CFS (Comprehensive Form System)"""
     start_time = datetime.now()
     
     # Check subscription limits
