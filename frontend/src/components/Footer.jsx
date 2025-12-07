@@ -101,6 +101,11 @@ export const Footer = () => {
             <h4 className="font-bold text-sm mb-3 text-primary">Platform</h4>
             <ul className="space-y-2 text-sm text-text-secondary">
               <li>
+                <Link to="/help" className="hover:text-primary transition-colors">
+                  User Guide
+                </Link>
+              </li>
+              <li>
                 <Link to="/pricing" className="hover:text-primary transition-colors">
                   Pricing
                 </Link>
