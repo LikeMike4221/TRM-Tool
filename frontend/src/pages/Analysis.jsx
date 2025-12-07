@@ -172,9 +172,11 @@ export const Analysis = () => {
       setResults(response.data);
       toast.success('Analysis complete!');
       
-      // Scroll to top to show results (on smaller screens)
+      // Scroll results into view
       setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (resultsRef.current) {
+          resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }, 100);
     } catch (error) {
       const message = error.response?.data?.detail || 'Analysis failed';
