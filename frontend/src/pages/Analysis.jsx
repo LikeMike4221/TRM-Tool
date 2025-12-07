@@ -8,7 +8,7 @@ import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { PlayCircle, Plus, Trash2, TrendingUp, Award } from 'lucide-react';
-import { RACING_COUNTRIES, getTracksByCountry, getMajorTracks } from '../data/tracks';
+import { RACING_COUNTRIES, getTracksByCountry, getMajorTracks, getAustralianTracksByState, getStateFullName } from '../data/tracks';
 
 export const Analysis = () => {
   const { user } = useAuth();
