@@ -93,6 +93,14 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/custom-formula"
+              element={
+                <ProtectedRoute>
+                  <CustomFormula />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </div>
       </BrowserRouter>
