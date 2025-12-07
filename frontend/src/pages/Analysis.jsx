@@ -296,33 +296,37 @@ export const Analysis = () => {
             <div className="glass rounded-lg p-6 border border-border mb-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-chivo font-bold text-2xl">Race Details</h2>
-                <div className="flex items-center gap-2">
-                  <Button
-                    onClick={showTodaysRaces}
-                    variant="outline"
-                    size="sm"
-                    className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
-                    disabled={showingMeetings}
-                  >
-                    {showingMeetings ? 'Loading...' : '📅 Today'}
-                  </Button>
-                  <Button
-                    onClick={showTomorrowsRaces}
-                    variant="outline"
-                    size="sm"
-                    className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
-                    disabled={showingMeetings}
-                  >
-                    {showingMeetings ? 'Loading...' : '📅 Tomorrow'}
-                  </Button>
+                <div className="flex items-center gap-3">
+                  {/* Date Selector Group */}
+                  <div className="flex items-center gap-1 p-1 bg-surface-highlight rounded-lg border border-border">
+                    <button
+                      onClick={showTodaysRaces}
+                      disabled={showingMeetings}
+                      className="px-3 py-1.5 text-xs font-bold rounded transition-all hover:shadow-neon disabled:opacity-50 bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20"
+                    >
+                      {showingMeetings ? '⏳' : '📅 Today'}
+                    </button>
+                    <button
+                      onClick={showTomorrowsRaces}
+                      disabled={showingMeetings}
+                      className="px-3 py-1.5 text-xs font-bold rounded transition-all hover:shadow-neon disabled:opacity-50 bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20"
+                    >
+                      {showingMeetings ? '⏳' : '📅 Tomorrow'}
+                    </button>
+                  </div>
+                  
+                  {/* Action Buttons */}
+                  <div className="h-6 w-px bg-border"></div>
+                  
                   <Button
                     onClick={autoFetchRace}
                     className="bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all"
                     disabled={loadingSampleData || !track || !raceNumber || track.trim() === '' || raceNumber.trim() === ''}
                     data-testid="auto-fetch-btn"
                   >
-                    {loadingSampleData ? 'Fetching...' : '🔍 Auto-Fetch'}
+                    {loadingSampleData ? '⏳ Fetching...' : '🔍 Auto-Fetch Race'}
                   </Button>
+                  
                   <Button
                     onClick={loadSampleRace}
                     variant="outline"
