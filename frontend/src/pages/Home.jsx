@@ -93,10 +93,10 @@ export const Home = () => {
                 <BarChart3 className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-chivo font-bold text-2xl mb-3">
-                26-Chapter System
+                CFS - Form System
               </h3>
               <p className="text-text-secondary leading-relaxed">
-                Comprehensive form analysis covering all critical factors - from recent form to track conditions, jockey/trainer stats, and market analysis.
+                Comprehensive Form System analyzing 26 critical factors - recent form, track conditions, jockey/trainer stats, barriers, and market analysis.
               </p>
             </div>
 
