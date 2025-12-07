@@ -165,17 +165,53 @@ async def run_analysis(
                 detail="Daily analysis limit reached. Upgrade to continue."
             )
     
-    # Initialize scoring system
-    scorer = ChapterScoringSystem()
+    # Initialize scoring system based on request
+    if request.system == AnalysisSystem.PRS:
+        scorer = PRSSystem()
+        system_name = "PRS"
+    elif request.system == AnalysisSystem.HYBRID:
+        # Hybrid mode - use both systems and average
+        chapter_scorer = ChapterScoringSystem()
+        prs_scorer = PRSSystem()
+        system_name = "Hybrid"
+    else:
+        scorer = ChapterScoringSystem()
+        system_name = "26-Chapter"
     
     # Analyze each horse
     results = []
     for horse in request.race_data.horses:
-        scores = scorer.analyze_horse(horse, request.race_data, request.race_data.horses)
-        fair_price = scorer.calculate_fair_price(scores.total)
-        recommendation, confidence = scorer.generate_recommendation(
-            scores.total, fair_price, horse.current_odds
-        )
+        if request.system == AnalysisSystem.HYBRID:
+            # Run both systems and combine
+            chapter_scores = chapter_scorer.analyze_horse(horse, request.race_data, request.race_data.horses)
+            prs_scores = prs_scorer.analyze_horse(horse, request.race_data, request.race_data.horses)
+            
+            # Average the scores
+            scores = ChapterScore()
+            scores.form = (chapter_scores.form + prs_scores.form) / 2
+            scores.weight = (chapter_scores.weight + prs_scores.weight) / 2
+            scores.jockey_trainer = (chapter_scores.jockey_trainer + prs_scores.jockey_trainer) / 2
+            scores.track_conditions = (chapter_scores.track_conditions + prs_scores.track_conditions) / 2
+            scores.barriers_maps = (chapter_scores.barriers_maps + prs_scores.barriers_maps) / 2
+            scores.patterns = (chapter_scores.patterns + prs_scores.patterns) / 2
+            scores.total = (chapter_scores.total + prs_scores.total) / 2
+            
+            fair_price = (chapter_scorer.calculate_fair_price(chapter_scores.total) + 
+                         prs_scorer.calculate_fair_price(prs_scores.total)) / 2
+            rec1, conf1 = chapter_scorer.generate_recommendation(chapter_scores.total, 
+                                                                 chapter_scorer.calculate_fair_price(chapter_scores.total), 
+                                                                 horse.current_odds)
+            rec2, conf2 = prs_scorer.generate_recommendation(prs_scores.total,
+                                                             prs_scorer.calculate_fair_price(prs_scores.total),
+                                                             horse.current_odds)
+            recommendation = rec1 if conf1 >= conf2 else rec2
+            confidence = (conf1 + conf2) / 2
+        else:
+            scores = scorer.analyze_horse(horse, request.race_data, request.race_data.horses)
+            fair_price = scorer.calculate_fair_price(scores.total)
+            recommendation, confidence = scorer.generate_recommendation(
+                scores.total, fair_price, horse.current_odds
+            )
         
         horse_analysis = HorseAnalysis(
             horse_name=horse.name,
