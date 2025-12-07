@@ -1,4 +1,4 @@
-"""26-Chapter Scoring System for Horse Racing Analysis"""
+"""CFS (Comprehensive Form System) - 26-Factor Scoring System for Horse Racing Analysis"""
 import math
 from typing import Dict, List, Optional
 from app.models import HorseData, RaceData, ChapterScore
