@@ -28,7 +28,7 @@ export const Home = () => {
             </h1>
 
             <p className="text-xl md:text-2xl text-text-secondary leading-relaxed mb-12 max-w-2xl mx-auto">
-              Advanced 26-Chapter form analysis powered by professional handicapping systems. 
+              Advanced CFS (Comprehensive Form System) analysis powered by professional handicapping systems. 
               Make data-driven betting decisions with confidence.
             </p>
 
