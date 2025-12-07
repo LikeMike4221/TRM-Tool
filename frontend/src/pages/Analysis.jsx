@@ -270,9 +270,9 @@ export const Analysis = () => {
       const raceData = {
         track,
         race_number: parseInt(raceNumber),
-        distance: parseInt(distance),
-        race_class: raceClass,
-        track_condition: trackCondition,
+        distance: 1400, // Default distance
+        race_class: 'BM78', // Default class
+        track_condition: 'Good 4', // Default condition
         horses: horses.map(h => ({
           name: h.name,
           barrier: parseInt(h.barrier) || 1,
