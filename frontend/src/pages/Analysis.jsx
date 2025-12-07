@@ -354,6 +354,27 @@ export const Analysis = () => {
             </div>
           </div>
 
+          {/* Professional Analysis Disclaimer */}
+          <div className="p-4 bg-surface-highlight border border-primary/30 rounded-lg mb-4">
+            <div className="flex items-start gap-3">
+              <div className="text-2xl">📊</div>
+              <div className="flex-1">
+                <p className="text-sm font-bold text-primary mb-2">Understanding Your Analysis</p>
+                <div className="text-xs text-text-secondary space-y-2">
+                  <p>
+                    <strong className="text-primary">Data Currency:</strong> Our analysis is based on information available at the time of data collection. Racing conditions, jockey changes, track conditions, and odds can change significantly between analysis and race time.
+                  </p>
+                  <p>
+                    <strong className="text-primary">Form Depth Matters:</strong> The quality of analysis improves with more comprehensive form data. Horses with extensive racing history (10+ starts) and detailed last-start information produce more accurate ratings than those with limited exposed form.
+                  </p>
+                  <p>
+                    <strong className="text-primary">Pre-Race Updates:</strong> Always verify current race conditions, scratching, barrier changes, and market movements immediately before betting. Late changes can significantly impact outcomes.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Live Data Explainer */}
           <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
             <div className="flex items-start gap-3">
