@@ -56,6 +56,8 @@ export const analysisAPI = {
 export const dataAPI = {
   getTodaysRaces: (track) => api.get(`/data/todays-races${track ? `?track=${track}` : ''}`),
   getRaceCard: (track, raceNumber) => api.get(`/data/race-card/${track}/${raceNumber}`),
+  autoFetchRace: (track, raceNumber) => api.get(`/data/auto-fetch/${track}/${raceNumber}`),
+  getTodaysMeetings: () => api.get('/data/todays-meetings'),
 };
 
 export const subscriptionAPI = {
