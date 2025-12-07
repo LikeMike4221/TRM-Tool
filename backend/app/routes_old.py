@@ -662,6 +662,81 @@ async def create_checkout_session(
         logger.error(f"Stripe error: {e}")
         raise HTTPException(status_code=500, detail="Payment processing error")
 
+# ============ TRIAL MANAGEMENT ROUTES (ADMIN ONLY) ============
+
+@router.post("/admin/grant-trial")
+async def grant_trial_to_user(
+    request: Dict[str, Any],
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """
+    Grant 7-day free trial to a user (Admin only)
+    For promoting to corporate clients
+    """
+    # Check if current user is admin
+    if not current_user.subscription_tier == "enterprise":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    try:
+        target_email = request.get("email")
+        duration_days = request.get("duration_days", 7)
+        
+        if not target_email:
+            raise HTTPException(status_code=400, detail="User email required")
+        
+        # Find target user
+        target_user = await db.users.find_one({"email": target_email}, {"_id": 0})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Grant trial
+        trial_updates = trial_manager.grant_trial(target_user, duration_days)
+        
+        # Update database
+        await db.users.update_one(
+            {"email": target_email},
+            {"$set": trial_updates}
+        )
+        
+        return {
+            "success": True,
+            "message": f"{duration_days}-day trial granted to {target_email}",
+            "expires": trial_updates["subscription_expires"],
+            "tier_granted": trial_updates["subscription_tier"]
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Trial grant error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/admin/trial-status/{email}")
+async def check_user_trial_status(
+    email: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Check trial status for a user (Admin only)"""
+    if not current_user.subscription_tier == "enterprise":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    target_user = await db.users.find_one({"email": email}, {"_id": 0})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    is_active, message = trial_manager.check_trial_status(target_user)
+    
+    return {
+        "email": email,
+        "trial_active": is_active,
+        "status": message,
+        "subscription_tier": target_user.get("subscription_tier"),
+        "subscription_status": target_user.get("subscription_status"),
+        "expires": target_user.get("subscription_expires")
+    }
+
 # ============ CUSTOM FORMULA ROUTES ============
 
 @router.get("/custom-formulas/available-factors")
