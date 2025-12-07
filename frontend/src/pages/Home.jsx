@@ -209,7 +209,7 @@ export const Home = () => {
             </Button>
           </Link>
           <p className="text-sm text-text-muted mt-4">
-            No credit card required • 2 free analyses daily
+            No credit card required • 2 free analyses daily • CFS + PRS systems
           </p>
         </div>
       </section>
