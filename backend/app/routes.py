@@ -1,0 +1,368 @@
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi.security import OAuth2PasswordRequestForm
+from motor.motor_asyncio import AsyncIOMotorDatabase
+from typing import List, Optional
+import uuid
+from datetime import datetime, timedelta
+import os
+import stripe
+import logging
+
+from app.models import (
+    User, UserCreate, UserLogin, Token, UserInDB,
+    RaceData, HorseData, AnalysisRequest, AnalysisResult, HorseAnalysis,
+    SubscriptionTier, AnalysisSystem, SubscriptionCheckout, SubscriptionInfo
+)
+from app.auth import (
+    verify_password, get_password_hash, create_access_token, 
+    decode_token, oauth2_scheme
+)
+from app.chapter_scoring import ChapterScoringSystem
+from app.data_scraper import scraper
+
+logger = logging.getLogger(__name__)
+
+# Initialize Stripe
+stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
+
+router = APIRouter()
+
+# Pricing configuration
+PRICING_CONFIG = {
+    SubscriptionTier.FREE: {
+        "price": 0,
+        "features": ["2 analyses per day", "Basic 26-Chapter analysis", "24h data delay"],
+        "limits": {"daily_analyses": 2, "historical_days": 7}
+    },
+    SubscriptionTier.BASIC: {
+        "price": 29,
+        "stripe_price_id": os.getenv("STRIPE_BASIC_PRICE_ID", ""),
+        "features": ["Unlimited analyses", "Real-time data", "26-Chapter system", "Market analysis"],
+        "limits": {"daily_analyses": 50, "historical_days": 30}
+    },
+    SubscriptionTier.PRO: {
+        "price": 99,
+        "stripe_price_id": os.getenv("STRIPE_PRO_PRICE_ID", ""),
+        "features": ["All Basic features", "PRS system access", "Hybrid analysis", "API access", "Historical data"],
+        "limits": {"daily_analyses": 500, "historical_days": 365}
+    },
+    SubscriptionTier.ENTERPRISE: {
+        "price": 299,
+        "stripe_price_id": os.getenv("STRIPE_ENTERPRISE_PRICE_ID", ""),
+        "features": ["All Pro features", "Custom models", "Dedicated support", "White label option"],
+        "limits": {"daily_analyses": 5000, "historical_days": 3650}
+    }
+}
+
+# Database dependency
+async def get_db():
+    from app.database import db
+    return db
+
+async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncIOMotorDatabase = Depends(get_db)) -> User:
+    """Get current user from token"""
+    try:
+        payload = decode_token(token)
+        email = payload.get("sub")
+        if not email:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user_doc = await db.users.find_one({"email": email}, {"_id": 0})
+        if not user_doc:
+            raise HTTPException(status_code=401, detail="User not found")
+        
+        return User(**user_doc)
+    except Exception as e:
+        logger.error(f"Auth error: {e}")
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+# ============ AUTH ROUTES ============
+
+@router.post("/auth/register", response_model=Token)
+async def register(user_data: UserCreate, db: AsyncIOMotorDatabase = Depends(get_db)):
+    """Register a new user"""
+    # Check if user exists
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    user_id = str(uuid.uuid4())
+    hashed_password = get_password_hash(user_data.password)
+    
+    user_dict = {
+        "id": user_id,
+        "email": user_data.email,
+        "full_name": user_data.full_name,
+        "hashed_password": hashed_password,
+        "is_active": True,
+        "subscription_tier": SubscriptionTier.FREE,
+        "subscription_status": "active",
+        "subscription_expires": None,
+        "stripe_customer_id": None,
+        "preferred_system": AnalysisSystem.CHAPTER_26,
+        "created_at": datetime.now().isoformat()
+    }
+    
+    await db.users.insert_one(user_dict)
+    
+    # Create token
+    access_token = create_access_token(data={"sub": user_data.email})
+    
+    # Remove password from response
+    del user_dict["hashed_password"]
+    user = User(**user_dict)
+    
+    return Token(access_token=access_token, user=user)
+
+@router.post("/auth/login", response_model=Token)
+async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncIOMotorDatabase = Depends(get_db)):
+    """Login user"""
+    user_doc = await db.users.find_one({"email": form_data.username})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+    
+    if not verify_password(form_data.password, user_doc["hashed_password"]):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+    
+    access_token = create_access_token(data={"sub": user_doc["email"]})
+    
+    del user_doc["hashed_password"]
+    del user_doc["_id"]
+    user = User(**user_doc)
+    
+    return Token(access_token=access_token, user=user)
+
+@router.get("/auth/me", response_model=User)
+async def get_me(current_user: User = Depends(get_current_user)):
+    """Get current user profile"""
+    return current_user
+
+# ============ ANALYSIS ROUTES ============
+
+@router.post("/analysis/run", response_model=AnalysisResult)
+async def run_analysis(
+    request: AnalysisRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Run racing analysis using 26-Chapter system"""
+    start_time = datetime.now()
+    
+    # Check subscription limits
+    if current_user.subscription_tier == SubscriptionTier.FREE:
+        # Check daily limit
+        today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        count = await db.analyses.count_documents({
+            "user_id": current_user.id,
+            "created_at": {"$gte": today_start.isoformat()}
+        })
+        
+        if count >= 2:
+            raise HTTPException(
+                status_code=403,
+                detail="Daily analysis limit reached. Upgrade to continue."
+            )
+    
+    # Initialize scoring system
+    scorer = ChapterScoringSystem()
+    
+    # Analyze each horse
+    results = []
+    for horse in request.race_data.horses:
+        scores = scorer.analyze_horse(horse, request.race_data, request.race_data.horses)
+        fair_price = scorer.calculate_fair_price(scores.total)
+        recommendation, confidence = scorer.generate_recommendation(
+            scores.total, fair_price, horse.current_odds
+        )
+        
+        horse_analysis = HorseAnalysis(
+            horse_name=horse.name,
+            barrier=horse.barrier,
+            jockey=horse.jockey,
+            trainer=horse.trainer,
+            scores=scores,
+            fair_price=fair_price,
+            market_price=horse.current_odds,
+            value_rating=recommendation,
+            recommendation=recommendation,
+            confidence=confidence
+        )
+        results.append(horse_analysis)
+    
+    # Sort by total score
+    results.sort(key=lambda x: x.scores.total, reverse=True)
+    
+    # Processing time
+    processing_time = (datetime.now() - start_time).total_seconds()
+    
+    # Create analysis result
+    analysis_id = str(uuid.uuid4())
+    analysis = AnalysisResult(
+        id=analysis_id,
+        user_id=current_user.id,
+        system_used=request.system,
+        race_data=request.race_data,
+        results=results,
+        top_pick=results[0] if results else None,
+        processing_time=processing_time,
+        created_at=datetime.now()
+    )
+    
+    # Save to database
+    analysis_dict = analysis.model_dump()
+    analysis_dict["created_at"] = analysis_dict["created_at"].isoformat()
+    analysis_dict["race_data"] = analysis_dict["race_data"]
+    
+    await db.analyses.insert_one(analysis_dict)
+    
+    return analysis
+
+@router.get("/analysis/history", response_model=List[AnalysisResult])
+async def get_analysis_history(
+    limit: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Get user's analysis history"""
+    analyses = await db.analyses.find(
+        {"user_id": current_user.id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(limit).to_list(limit)
+    
+    # Convert ISO strings back to datetime
+    for analysis in analyses:
+        if isinstance(analysis.get("created_at"), str):
+            analysis["created_at"] = datetime.fromisoformat(analysis["created_at"])
+    
+    return [AnalysisResult(**a) for a in analyses]
+
+@router.get("/analysis/{analysis_id}", response_model=AnalysisResult)
+async def get_analysis(
+    analysis_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Get specific analysis by ID"""
+    analysis = await db.analyses.find_one(
+        {"id": analysis_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not analysis:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+    
+    if isinstance(analysis.get("created_at"), str):
+        analysis["created_at"] = datetime.fromisoformat(analysis["created_at"])
+    
+    return AnalysisResult(**analysis)
+
+# ============ DATA ROUTES ============
+
+@router.get("/data/todays-races")
+async def get_todays_races(track: Optional[str] = None):
+    """Get today's race meetings"""
+    races = await scraper.get_todays_races(track)
+    return {"races": races, "date": datetime.now().date().isoformat()}
+
+@router.get("/data/race-card/{track}/{race_number}")
+async def get_race_card(track: str, race_number: int):
+    """Get detailed race card"""
+    race_card = await scraper.scrape_race_card(track, race_number)
+    return race_card
+
+# ============ SUBSCRIPTION ROUTES ============
+
+@router.get("/subscription/plans")
+async def get_subscription_plans():
+    """Get available subscription plans"""
+    plans = []
+    for tier, config in PRICING_CONFIG.items():
+        plans.append({
+            "tier": tier,
+            "price": config["price"],
+            "interval": "month",
+            "features": config["features"],
+            "limits": config["limits"]
+        })
+    return {"plans": plans}
+
+@router.get("/subscription/info", response_model=SubscriptionInfo)
+async def get_subscription_info(current_user: User = Depends(get_current_user)):
+    """Get current subscription info"""
+    config = PRICING_CONFIG[current_user.subscription_tier]
+    return SubscriptionInfo(
+        tier=current_user.subscription_tier,
+        status=current_user.subscription_status,
+        expires=current_user.subscription_expires,
+        features=config["features"],
+        limits=config["limits"]
+    )
+
+@router.post("/subscription/create-checkout")
+async def create_checkout_session(
+    checkout: SubscriptionCheckout,
+    current_user: User = Depends(get_current_user)
+):
+    """Create Stripe checkout session"""
+    if not stripe.api_key:
+        raise HTTPException(status_code=503, detail="Payment system not configured")
+    
+    tier_config = PRICING_CONFIG[checkout.tier]
+    
+    try:
+        # Create Stripe checkout session
+        session = stripe.checkout.Session.create(
+            payment_method_types=["card"],
+            line_items=[{
+                "price_data": {
+                    "currency": "aud",
+                    "unit_amount": int(tier_config["price"] * 100),  # Convert to cents
+                    "recurring": {"interval": checkout.interval},
+                    "product_data": {
+                        "name": f"Racing Mail {checkout.tier.value.title()} Plan",
+                        "description": ", ".join(tier_config["features"])
+                    }
+                },
+                "quantity": 1
+            }],
+            mode="subscription",
+            success_url=f"{os.getenv('FRONTEND_URL', 'http://localhost:3000')}/dashboard?success=true",
+            cancel_url=f"{os.getenv('FRONTEND_URL', 'http://localhost:3000')}/pricing?canceled=true",
+            client_reference_id=current_user.id,
+            metadata={"user_id": current_user.id, "tier": checkout.tier}
+        )
+        
+        return {"checkout_url": session.url, "session_id": session.id}
+    except Exception as e:
+        logger.error(f"Stripe error: {e}")
+        raise HTTPException(status_code=500, detail="Payment processing error")
+
+# ============ STATS ROUTES ============
+
+@router.get("/stats/dashboard")
+async def get_dashboard_stats(
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Get dashboard statistics"""
+    # Total analyses
+    total_analyses = await db.analyses.count_documents({"user_id": current_user.id})
+    
+    # Today's analyses
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_analyses = await db.analyses.count_documents({
+        "user_id": current_user.id,
+        "created_at": {"$gte": today_start.isoformat()}
+    })
+    
+    # Get subscription limits
+    config = PRICING_CONFIG[current_user.subscription_tier]
+    
+    return {
+        "total_analyses": total_analyses,
+        "today_analyses": today_analyses,
+        "daily_limit": config["limits"]["daily_analyses"],
+        "subscription_tier": current_user.subscription_tier,
+        "subscription_status": current_user.subscription_status
+    }
