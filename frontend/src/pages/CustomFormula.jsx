@@ -10,6 +10,7 @@ import { Save, Plus, Trash2, Sliders, Lock, PlayCircle } from 'lucide-react';
 
 export const CustomFormula = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [factors, setFactors] = useState({});
   const [categories, setCategories] = useState([]);
   const [customWeights, setCustomWeights] = useState({});
@@ -17,6 +18,7 @@ export const CustomFormula = () => {
   const [formulaDescription, setFormulaDescription] = useState('');
   const [savedFormulas, setSavedFormulas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [testing, setTesting] = useState(false);
 
   // Check subscription tier
   const hasAccess = user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise';
