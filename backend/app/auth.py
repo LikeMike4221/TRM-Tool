@@ -42,3 +42,51 @@ def decode_token(token: str) -> dict:
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+def require_subscription(required_tier: str):
+    """Dependency to require specific subscription tier"""
+    from app.models import User
+    
+    tier_order = {"free": 0, "basic": 1, "pro": 2, "enterprise": 3}
+    
+    async def subscription_dependency(token: str = Depends(oauth2_scheme)) -> User:
+        from app.database import db
+        
+        # Decode token
+        payload = decode_token(token)
+        email = payload.get("sub")
+        if not email:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        # Get user
+        user_doc = await db.users.find_one({"email": email}, {"_id": 0})
+        if not user_doc:
+            raise HTTPException(status_code=401, detail="User not found")
+        
+        from app.models import User
+        user = User(**user_doc)
+        
+        # Check subscription tier
+        user_tier = user.subscription_tier
+        if user_tier not in tier_order:
+            raise HTTPException(status_code=403, detail="Invalid subscription tier")
+        
+        if tier_order[user_tier] < tier_order[required_tier]:
+            raise HTTPException(
+                status_code=403,
+                detail=f"{required_tier.capitalize()} subscription required. Upgrade to access this feature."
+            )
+        
+        # Check subscription status
+        if user.subscription_status != "active":
+            raise HTTPException(status_code=403, detail="Subscription is not active")
+        
+        # Check expiration
+        if user.subscription_expires:
+            from datetime import datetime
+            if user.subscription_expires < datetime.now():
+                raise HTTPException(status_code=403, detail="Subscription has expired")
+        
+        return user
+    
+    return subscription_dependency
