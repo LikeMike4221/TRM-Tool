@@ -167,7 +167,7 @@ export const Home = () => {
                   Run Analysis
                 </h3>
                 <p className="text-text-secondary">
-                  Let our 26-Chapter system analyze every horse. Get detailed scores, fair prices, and value ratings instantly.
+                  Let our CFS (Comprehensive Form System) analyze every horse. Get detailed scores across 26 critical factors, fair prices, and value ratings instantly.
                 </p>
               </div>
             </div>
