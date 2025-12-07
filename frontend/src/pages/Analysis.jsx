@@ -259,6 +259,15 @@ export const Analysis = () => {
                 <h2 className="font-chivo font-bold text-2xl">Race Details</h2>
                 <div className="flex items-center gap-2">
                   <Button
+                    onClick={showTodaysRaces}
+                    variant="outline"
+                    size="sm"
+                    className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
+                    disabled={showingMeetings}
+                  >
+                    {showingMeetings ? 'Loading...' : '📅 Today\'s Races'}
+                  </Button>
+                  <Button
                     onClick={autoFetchRace}
                     className="bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all"
                     disabled={loadingSampleData || !track || !raceNumber || track.trim() === '' || raceNumber.trim() === ''}
