@@ -102,17 +102,40 @@ export const Analysis = () => {
     try {
       const response = await dataAPI.getTodaysMeetings();
       const meetings = response.data.meetings || [];
+      const dateLabel = response.data.date_label || 'Today';
       
       if (meetings.length > 0) {
         const raceList = meetings.slice(0, 5).map(m => 
           `${m.track} R${m.race_number} (${m.distance}m)`
         ).join(', ');
-        toast.info(`Today's Races: ${raceList}`, { duration: 8000 });
+        toast.info(`${dateLabel}'s Races: ${raceList}`, { duration: 8000 });
       } else {
-        toast.warning('No scheduled races found for today. Use "Load Sample" for demo data.');
+        toast.warning(`No scheduled races found for ${dateLabel.toLowerCase()}. Use "Load Sample" for demo data.`);
       }
     } catch (error) {
       toast.error('Could not fetch today\'s schedule');
+    } finally {
+      setShowingMeetings(false);
+    }
+  };
+
+  const showTomorrowsRaces = async () => {
+    setShowingMeetings(true);
+    try {
+      const response = await dataAPI.getTomorrowsMeetings();
+      const meetings = response.data.meetings || [];
+      const dateLabel = response.data.date_label || 'Tomorrow';
+      
+      if (meetings.length > 0) {
+        const raceList = meetings.slice(0, 5).map(m => 
+          `${m.track} R${m.race_number} (${m.distance}m)`
+        ).join(', ');
+        toast.info(`${dateLabel}'s Races: ${raceList}`, { duration: 8000 });
+      } else {
+        toast.warning(`No scheduled races found for ${dateLabel.toLowerCase()}. Check back later.`);
+      }
+    } catch (error) {
+      toast.error('Could not fetch tomorrow\'s schedule');
     } finally {
       setShowingMeetings(false);
     }
