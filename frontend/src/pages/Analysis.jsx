@@ -112,7 +112,7 @@ export const Analysis = () => {
             career_stats: h.career_stats || { starts: 0, wins: 0, places: 0, earnings: 0 }
           }))
         },
-        system: 'chapter_26'
+        system: analysisSystem
       };
 
       const response = await analysisAPI.runAnalysis(payload);
