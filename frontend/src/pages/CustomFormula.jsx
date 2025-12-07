@@ -400,6 +400,19 @@ export const CustomFormula = () => {
                           Load
                         </Button>
                         <Button
+                          onClick={() => {
+                            sessionStorage.setItem('customFormulaId', formula.id);
+                            sessionStorage.setItem('customFormulaName', formula.name);
+                            navigate('/analysis');
+                            toast.info(`Navigate to Analysis to use "${formula.name}"`);
+                          }}
+                          size="sm"
+                          variant="outline"
+                          className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
+                        >
+                          <PlayCircle className="w-3 h-3" />
+                        </Button>
+                        <Button
                           onClick={() => deleteFormula(formula.id, formula.name)}
                           size="sm"
                           variant="ghost"
