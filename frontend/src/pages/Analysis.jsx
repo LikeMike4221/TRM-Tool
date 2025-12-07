@@ -364,7 +364,12 @@ export const Analysis = () => {
           <div className="lg:col-span-1">
             {results ? (
               <div className="glass rounded-lg p-6 border border-border sticky top-24">
-                <h2 className="font-chivo font-bold text-2xl mb-6">Results</h2>
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="font-chivo font-bold text-2xl">Results</h2>
+                  <span className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-mono font-bold text-primary">
+                    {results.system_used?.replace('_', '-').toUpperCase() || 'ANALYSIS'}
+                  </span>
+                </div>
 
                 {/* Top Pick */}
                 {results.top_pick && (
