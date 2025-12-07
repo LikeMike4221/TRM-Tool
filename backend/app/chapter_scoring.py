@@ -4,7 +4,7 @@ from typing import Dict, List, Optional
 from app.models import HorseData, RaceData, ChapterScore
 
 class ChapterScoringSystem:
-    """Implements the comprehensive 26-chapter scoring methodology"""
+    """Implements the CFS (Comprehensive Form System) with 26 critical factors"""
     
     def __init__(self):
         self.weights = self._load_weights()
