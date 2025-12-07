@@ -806,6 +806,97 @@ export const Analysis = () => {
             )}
           </div>
         </div>
+
+        {/* Full Meeting Results */}
+        {meetingResults && (
+          <div id="meeting-results" className="mt-8 animate-fade-in">
+            <div className="p-6 bg-surface-highlight rounded-lg border border-border mb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-chivo font-bold text-3xl mb-2">
+                    🏁 {meetingResults.track} Meeting Results
+                  </h2>
+                  <p className="text-sm text-text-secondary">
+                    {meetingResults.num_races} races analyzed in {meetingResults.processing_time.toFixed(2)}s using {meetingResults.system.toUpperCase()} system
+                  </p>
+                </div>
+                <button
+                  onClick={() => setMeetingResults(null)}
+                  className="px-4 py-2 bg-surface border border-border rounded-lg text-sm hover:border-primary hover:text-primary transition-all"
+                >
+                  ✕ Close
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {meetingResults.results.map((race, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 bg-surface rounded-lg border border-border hover:border-primary/50 transition-all"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-chivo font-bold text-xl">
+                      Race {race.race_number}
+                    </h3>
+                    {race.status === 'analyzed' ? (
+                      <span className="px-2 py-1 bg-primary/10 border border-primary/30 rounded text-xs text-primary font-bold">
+                        ✓ ANALYZED
+                      </span>
+                    ) : (
+                      <span className="px-2 py-1 bg-surface-highlight border border-border rounded text-xs text-text-muted">
+                        NO DATA
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="text-xs text-text-muted mb-3">
+                    {race.distance}m • {race.race_class} • {race.num_runners} runners
+                  </div>
+
+                  {race.top_pick ? (
+                    <>
+                      <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg mb-2">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Award className="w-4 h-4 text-primary" />
+                          <span className="text-xs text-primary font-bold">TOP PICK</span>
+                        </div>
+                        <div className="font-chivo font-bold text-lg">
+                          {race.top_pick.horse_name}
+                        </div>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="font-mono text-2xl font-bold text-primary">
+                            {race.top_pick.scores.total.toFixed(1)}
+                          </span>
+                          <span className="text-xs text-text-secondary">
+                            ${race.top_pick.fair_price.toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {race.all_results && race.all_results.length > 1 && (
+                        <div className="space-y-1">
+                          <div className="text-xs text-text-muted font-bold mb-1">Other Contenders:</div>
+                          {race.all_results.slice(1, 3).map((horse, hIdx) => (
+                            <div
+                              key={hIdx}
+                              className="flex items-center justify-between text-xs p-2 bg-surface-highlight rounded"
+                            >
+                              <span className="font-medium">{horse.horse_name}</span>
+                              <span className="font-mono text-primary">{horse.scores.total.toFixed(1)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-xs text-text-muted italic">{race.message || 'Race card not available'}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
