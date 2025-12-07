@@ -213,11 +213,6 @@ export const Analysis = () => {
       if (result.success) {
         const raceCard = result.data;
         
-        // Update race details
-        setDistance(raceCard.distance?.toString() || '1400');
-        setRaceClass(raceCard.race_class || 'Unknown');
-        setTrackCondition(raceCard.track_condition || 'Good 4');
-        
         // Update horses
         if (raceCard.horses && raceCard.horses.length > 0) {
           const horsesData = raceCard.horses.map(h => ({
