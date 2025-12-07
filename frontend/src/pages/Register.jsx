@@ -39,8 +39,12 @@ export const Register = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-sm mb-4 shadow-neon">
-            <span className="font-chivo font-black text-black text-2xl">R</span>
+          <div className="inline-flex items-center justify-center mb-4">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_horseform/artifacts/3mdgq893_image.png"
+              alt="Racing Mail"
+              className="h-20 w-auto drop-shadow-[0_0_20px_rgba(0,255,0,0.4)]"
+            />
           </div>
           <h1 className="font-chivo font-black text-4xl tracking-tight mb-2">
             Get Started
