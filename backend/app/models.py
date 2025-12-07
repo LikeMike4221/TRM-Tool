@@ -107,7 +107,7 @@ class AnalysisResult(BaseModel):
 
 class AnalysisRequest(BaseModel):
     race_data: RaceData
-    system: AnalysisSystem = AnalysisSystem.CHAPTER_26
+    system: AnalysisSystem = AnalysisSystem.CFS
 
 # Subscription Models
 class SubscriptionCheckout(BaseModel):
