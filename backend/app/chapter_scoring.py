@@ -62,7 +62,7 @@ class ChapterScoringSystem:
         }
     
     def analyze_horse(self, horse: HorseData, race: RaceData, all_horses: List[HorseData]) -> ChapterScore:
-        """Perform comprehensive 26-chapter analysis on a single horse"""
+        """Perform comprehensive CFS analysis on a single horse using 26 factors"""
         scores = ChapterScore()
         
         # Chapter 1-4: Form Analysis (20 points)
