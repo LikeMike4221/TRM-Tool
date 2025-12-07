@@ -12,6 +12,7 @@ export const Analysis = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
+  const [analysisSystem, setAnalysisSystem] = useState('chapter_26');
   
   // Race data
   const [track, setTrack] = useState('');
