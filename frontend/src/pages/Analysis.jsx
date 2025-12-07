@@ -576,39 +576,6 @@ export const Analysis = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <div className="space-y-2">
-                  <Label>Distance (m)</Label>
-                  <Input
-                    type="number"
-                    value={distance}
-                    onChange={(e) => setDistance(e.target.value)}
-                    placeholder="1400"
-                    className="bg-surface-highlight border-border"
-                    data-testid="distance-input"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Race Class</Label>
-                  <Input
-                    value={raceClass}
-                    onChange={(e) => setRaceClass(e.target.value)}
-                    placeholder="BM78"
-                    className="bg-surface-highlight border-border"
-                    data-testid="race-class-input"
-                  />
-                </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label>Track Condition</Label>
-                  <Input
-                    value={trackCondition}
-                    onChange={(e) => setTrackCondition(e.target.value)}
-                    placeholder="Good 4"
-                    className="bg-surface-highlight border-border"
-                    data-testid="track-condition-input"
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Horses */}
