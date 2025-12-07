@@ -28,8 +28,8 @@ class LiveDataFetcher:
             "eagle farm": ["eagle farm", "eagl"],
         }
     
-    async def fetch_todays_meetings(self) -> List[Dict[str, Any]]:
-        """Fetch today's race meetings from public sources"""
+    async def fetch_meetings_by_date(self, target_date: date) -> List[Dict[str, Any]]:
+        """Fetch race meetings for a specific date"""
         meetings = []
         
         # Try Racing.com RSS feed (free, public)
@@ -40,15 +40,25 @@ class LiveDataFetcher:
                 async with session.get(url, headers=self.headers, timeout=10) as response:
                     if response.status == 200:
                         data = await response.json()
-                        meetings = self._parse_racing_com_meetings(data)
+                        meetings = self._parse_racing_com_meetings(data, target_date)
         except Exception as e:
             logger.warning(f"Could not fetch from Racing.com: {e}")
         
-        # If no data, return sample meetings for today
+        # If no data, return sample meetings
         if not meetings:
-            meetings = self._get_sample_meetings()
+            meetings = self._get_sample_meetings(target_date)
         
         return meetings
+    
+    async def fetch_todays_meetings(self) -> List[Dict[str, Any]]:
+        """Fetch today's race meetings from public sources"""
+        return await self.fetch_meetings_by_date(date.today())
+    
+    async def fetch_tomorrows_meetings(self) -> List[Dict[str, Any]]:
+        """Fetch tomorrow's race meetings from public sources"""
+        from datetime import timedelta
+        tomorrow = date.today() + timedelta(days=1)
+        return await self.fetch_meetings_by_date(tomorrow)
     
     async def fetch_race_details(self, track: str, race_number: int) -> Optional[Dict[str, Any]]:
         """Fetch detailed race information including horses, jockeys, odds"""
