@@ -384,6 +384,216 @@ async def get_tomorrows_meetings_live():
             "source": "sample"
         }
 
+# ============ MULTI-SOURCE & MEETING ROUTES ============
+
+@router.get("/data/meeting/{track}")
+async def get_meeting_races(track: str, date: Optional[str] = None):
+    """
+    Get ALL races for a meeting (full meeting support)
+    Supports multiple sources: punters.com.au, racing.com
+    Available 24+ hours in advance
+    """
+    try:
+        from datetime import date as date_class
+        
+        # Parse date or use today
+        if date:
+            target_date = date_class.fromisoformat(date)
+        else:
+            target_date = date_class.today()
+        
+        # Fetch all races for the meeting
+        races = await multi_source_fetcher.fetch_meeting_races(track, target_date)
+        
+        if races and len(races) > 0 and races[0].get('source') != 'sample':
+            source = races[0].get('source', 'live')
+            return {
+                "success": True,
+                "source": source,
+                "track": track,
+                "date": target_date.isoformat(),
+                "num_races": len(races),
+                "races": races,
+                "message": f"Fetched {len(races)} races from {source}"
+            }
+        else:
+            # Return sample meeting
+            return {
+                "success": True,
+                "source": "sample",
+                "track": track,
+                "date": target_date.isoformat(),
+                "num_races": len(races),
+                "races": races,
+                "message": "Live meeting data unavailable. Using sample meeting structure."
+            }
+    
+    except Exception as e:
+        logger.error(f"Failed to fetch meeting for {track}: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/data/multi-source/{track}/{race_number}")
+async def get_race_multi_source(track: str, race_number: int, date: Optional[str] = None):
+    """
+    Fetch race from multiple sources with fallback
+    Priority: punters.com.au → racing.com → sample
+    """
+    try:
+        from datetime import date as date_class
+        
+        if date:
+            target_date = date_class.fromisoformat(date)
+        else:
+            target_date = date_class.today()
+        
+        # Try multi-source fetcher
+        race_data = await multi_source_fetcher.fetch_race_details(track, race_number, target_date)
+        
+        if race_data:
+            return {
+                "success": True,
+                "source": race_data.get("source", "live"),
+                "data": race_data
+            }
+        else:
+            # Fallback to existing fetcher
+            sample_data = await scraper.scrape_race_card(track, race_number)
+            return {
+                "success": True,
+                "source": "sample",
+                "data": sample_data,
+                "message": "Using sample data - no live sources available"
+            }
+    
+    except Exception as e:
+        logger.error(f"Multi-source fetch error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/analysis/run-meeting")
+async def run_full_meeting_analysis(
+    request: Dict[str, Any],
+    current_user: User = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """
+    Run analysis on ALL races in a meeting
+    Ultra-fast batch processing for professional punters
+    """
+    start_time = datetime.now()
+    
+    try:
+        track = request.get("track")
+        meeting_date = request.get("date")
+        system = request.get("system", "cfs")
+        
+        if not track:
+            raise HTTPException(status_code=400, detail="Track name required")
+        
+        # Fetch all races in the meeting
+        from datetime import date as date_class
+        target_date = date_class.fromisoformat(meeting_date) if meeting_date else date_class.today()
+        races = await multi_source_fetcher.fetch_meeting_races(track, target_date)
+        
+        if not races:
+            raise HTTPException(status_code=404, detail="No races found for this meeting")
+        
+        # Analyze each race
+        meeting_results = []
+        
+        for race_info in races:
+            race_number = race_info.get("race_number")
+            
+            # Fetch full race card
+            race_data_dict = await multi_source_fetcher.fetch_race_details(track, race_number, target_date)
+            
+            if not race_data_dict or not race_data_dict.get("horses"):
+                # Skip races without horse data
+                meeting_results.append({
+                    "race_number": race_number,
+                    "status": "no_data",
+                    "message": "Race card not available yet"
+                })
+                continue
+            
+            # Convert to RaceData model
+            race_data = RaceData(**race_data_dict)
+            
+            # Run analysis based on system
+            if system == "prs":
+                scorer = PRSSystem()
+            else:
+                scorer = ChapterScoringSystem()
+            
+            # Analyze horses
+            results = []
+            for horse in race_data.horses:
+                scores = scorer.analyze_horse(horse, race_data, race_data.horses)
+                fair_price = scorer.calculate_fair_price(scores.total)
+                recommendation, confidence = scorer.generate_recommendation(
+                    scores.total, fair_price, horse.current_odds
+                )
+                
+                horse_analysis = HorseAnalysis(
+                    horse_name=horse.name,
+                    barrier=horse.barrier,
+                    jockey=horse.jockey,
+                    trainer=horse.trainer,
+                    scores=scores,
+                    fair_price=fair_price,
+                    market_price=horse.current_odds,
+                    value_rating=recommendation,
+                    recommendation=recommendation,
+                    confidence=confidence
+                )
+                results.append(horse_analysis)
+            
+            # Sort by score
+            results.sort(key=lambda x: x.scores.total, reverse=True)
+            
+            meeting_results.append({
+                "race_number": race_number,
+                "distance": race_info.get("distance"),
+                "race_class": race_info.get("race_class"),
+                "status": "analyzed",
+                "top_pick": results[0].model_dump() if results else None,
+                "num_runners": len(results),
+                "all_results": [r.model_dump() for r in results[:5]]  # Top 5 only for speed
+            })
+        
+        processing_time = (datetime.now() - start_time).total_seconds()
+        
+        # Save to database
+        meeting_analysis = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user.id,
+            "type": "full_meeting",
+            "track": track,
+            "date": target_date.isoformat(),
+            "system_used": system,
+            "num_races": len(meeting_results),
+            "results": meeting_results,
+            "processing_time": processing_time,
+            "created_at": datetime.now().isoformat()
+        }
+        
+        await db.meeting_analyses.insert_one(meeting_analysis)
+        
+        return {
+            "success": True,
+            "meeting_id": meeting_analysis["id"],
+            "track": track,
+            "date": target_date.isoformat(),
+            "system": system,
+            "num_races": len(meeting_results),
+            "results": meeting_results,
+            "processing_time": processing_time,
+            "message": f"Analyzed {len(meeting_results)} races in {processing_time:.2f}s"
+        }
+    
+    except Exception as e:
+        logger.error(f"Meeting analysis error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # ============ SUBSCRIPTION ROUTES ============
 
 @router.get("/subscription/plans")
