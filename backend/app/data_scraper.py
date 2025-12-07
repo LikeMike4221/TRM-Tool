@@ -127,10 +127,53 @@ class RacingDataScraper:
             "fluctuations": []
         }
     
+    async def fetch_live_race_card(self, track: str, race_number: int) -> Dict[str, Any]:
+        """Fetch live race card from free sources"""
+        # Try multiple sources in order of preference
+        
+        # Source 1: Try Punters.com.au (free, no API key needed)
+        try:
+            race_data = await self._fetch_from_punters(track, race_number)
+            if race_data:
+                return race_data
+        except Exception as e:
+            logger.warning(f"Punters.com.au fetch failed: {e}")
+        
+        # Source 2: Try Racing.com (free, public data)
+        try:
+            race_data = await self._fetch_from_racing_com(track, race_number)
+            if race_data:
+                return race_data
+        except Exception as e:
+            logger.warning(f"Racing.com fetch failed: {e}")
+        
+        # Fallback: Return empty structure if all sources fail
+        logger.warning(f"Could not fetch live data for {track} R{race_number}")
+        return None
+    
+    async def _fetch_from_punters(self, track: str, race_number: int) -> Optional[Dict[str, Any]]:
+        """Fetch from Punters.com.au"""
+        # Note: This is a simplified example. In production, you'd need to:
+        # 1. Handle proper URL construction for different tracks
+        # 2. Parse HTML properly with BeautifulSoup
+        # 3. Handle errors and edge cases
+        
+        # For now, return None to indicate we need proper implementation
+        return None
+    
+    async def _fetch_from_racing_com(self, track: str, race_number: int) -> Optional[Dict[str, Any]]:
+        """Fetch from Racing.com public data"""
+        # Similar to above - needs proper implementation
+        return None
+    
     async def scrape_race_card(self, track: str, race_number: int) -> Dict[str, Any]:
         """Scrape complete race card with all runners"""
-        # Placeholder - would scrape from Racing Australia or Punters
+        # First try live data
+        live_data = await self.fetch_live_race_card(track, race_number)
+        if live_data:
+            return live_data
         
+        # Fallback to sample data for demonstration
         # Sample race card
         return {
             "track": track,
