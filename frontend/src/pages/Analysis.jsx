@@ -187,7 +187,7 @@ export const Analysis = () => {
             Race Analysis
           </h1>
           <p className="text-text-secondary">
-            Run comprehensive 26-Chapter analysis on any race
+            Run comprehensive form analysis on any race using professional systems
           </p>
         </div>
 
