@@ -39,7 +39,7 @@ PRICING_CONFIG = {
     SubscriptionTier.BASIC: {
         "price": 29,
         "stripe_price_id": os.getenv("STRIPE_BASIC_PRICE_ID", ""),
-        "features": ["Unlimited analyses", "Real-time data", "26-Chapter system", "Market analysis"],
+        "features": ["Unlimited analyses", "Real-time data", "CFS system", "Market analysis"],
         "limits": {"daily_analyses": 50, "historical_days": 30}
     },
     SubscriptionTier.PRO: {
