@@ -170,6 +170,11 @@ export const Analysis = () => {
       const response = await analysisAPI.runAnalysis(payload);
       setResults(response.data);
       toast.success('Analysis complete!');
+      
+      // Scroll to top to show results (on smaller screens)
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 100);
     } catch (error) {
       const message = error.response?.data?.detail || 'Analysis failed';
       toast.error(message);
