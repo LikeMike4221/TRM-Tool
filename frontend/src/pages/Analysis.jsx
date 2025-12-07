@@ -13,6 +13,7 @@ export const Analysis = () => {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [analysisSystem, setAnalysisSystem] = useState('chapter_26');
+  const resultsRef = React.useRef(null);
   
   // Race data
   const [track, setTrack] = useState('');
