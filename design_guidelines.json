@@ -1,0 +1,154 @@
+{
+  "brand_identity": {
+    "name": "The Racing Mail",
+    "archetype": "Electric & Neon (Future, Speed, Disruption)",
+    "core_values": ["Precision", "Adrenaline", "Insight", "Winning"],
+    "visual_mood": "High-Tech Command Center",
+    "theme_mode": "dark"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Chivo, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "weights": {
+      "headings": "900",
+      "subheadings": "700",
+      "body": "400",
+      "bold": "700"
+    },
+    "sizes": {
+      "h1": "text-6xl md:text-7xl tracking-tighter leading-none",
+      "h2": "text-4xl md:text-5xl tracking-tight",
+      "h3": "text-2xl md:text-3xl tracking-tight",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm leading-normal",
+      "tiny": "text-xs tracking-wider uppercase"
+    },
+    "usage_rules": [
+      "Use 'Chivo' Black (weight 900) for all major headings to create impact.",
+      "Use 'JetBrains Mono' for ALL data points, odds, scores, and statistics.",
+      "Use 'Inter' for long-form text and UI labels.",
+      "Headings must be uppercase in Hero sections."
+    ]
+  },
+  "colors": {
+    "palette": {
+      "background": "#020202",
+      "surface": "#09090B",
+      "surface_highlight": "#18181B",
+      "primary": "#00FF00",
+      "primary_dim": "#15803d",
+      "secondary": "#27272A",
+      "text_primary": "#FFFFFF",
+      "text_secondary": "#A1A1AA",
+      "text_muted": "#52525B",
+      "border": "#27272A",
+      "border_highlight": "#3F3F46",
+      "success": "#00FF00",
+      "warning": "#FACC15",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "gradients": {
+      "primary_glow": "radial-gradient(circle at center, rgba(0, 255, 0, 0.15) 0%, rgba(0, 0, 0, 0) 70%)",
+      "surface_glass": "linear-gradient(180deg, rgba(24, 24, 27, 0.6) 0%, rgba(9, 9, 11, 0.4) 100%)",
+      "neon_border": "linear-gradient(90deg, transparent, #00FF00, transparent)"
+    },
+    "usage_rules": [
+      "Backgrounds must be DEEP BLACK (#020202), not gray.",
+      "Primary Green (#00FF00) is for ACCENTS only (buttons, active states, key data). DO NOT use it for large backgrounds.",
+      "Use 'surface_glass' for cards to create depth without muddying the black theme.",
+      "Text on Green backgrounds must be BLACK (#000000) for contrast."
+    ]
+  },
+  "visual_enhancers": {
+    "borders": {
+      "default": "1px solid #27272A",
+      "active": "1px solid #00FF00",
+      "glass": "1px solid rgba(255, 255, 255, 0.1)"
+    },
+    "shadows": {
+      "neon": "0 0 20px rgba(0, 255, 0, 0.3)",
+      "glass": "0 8px 32px 0 rgba(0, 0, 0, 0.37)"
+    },
+    "effects": [
+      "Glassmorphism: backdrop-blur-xl bg-black/40 border border-white/10",
+      "Tracing Beam: Animated gradient borders for high-value cards.",
+      "Scanlines: Subtle overlay for the 'Terminal' feel (optional in dashboards)."
+    ],
+    "radius": {
+      "default": "rounded-md",
+      "button": "rounded-sm",
+      "card": "rounded-lg"
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-4",
+      "marketing": "grid grid-cols-1 md:grid-cols-12 gap-8"
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-8",
+      "section_gap": "gap-12 md:gap-24"
+    },
+    "containers": {
+      "max_width": "max-w-7xl mx-auto"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#00FF00] text-black font-bold hover:bg-[#00CC00] hover:shadow-[0_0_20px_rgba(0,255,0,0.4)] transition-all duration-300 rounded-sm uppercase tracking-wide text-sm px-6 py-3",
+      "secondary": "bg-transparent border border-[#3F3F46] text-white hover:border-[#00FF00] hover:text-[#00FF00] transition-all duration-300 rounded-sm uppercase tracking-wide text-sm px-6 py-3",
+      "ghost": "text-zinc-400 hover:text-white hover:bg-white/5 transition-colors rounded-sm"
+    },
+    "cards": {
+      "default": "bg-[#09090B] border border-[#27272A] rounded-lg p-6",
+      "glass": "backdrop-blur-md bg-black/40 border border-white/10 rounded-lg p-6",
+      "interactive": "group relative overflow-hidden bg-[#09090B] border border-[#27272A] hover:border-[#00FF00]/50 transition-colors duration-300 rounded-lg p-6"
+    },
+    "inputs": {
+      "default": "bg-[#18181B] border border-[#27272A] text-white focus:border-[#00FF00] focus:ring-1 focus:ring-[#00FF00] rounded-sm placeholder:text-zinc-600"
+    },
+    "navigation": {
+      "wrapper": "fixed top-0 w-full z-50 backdrop-blur-xl border-b border-white/5 bg-black/50",
+      "link": "text-sm font-medium text-zinc-400 hover:text-[#00FF00] transition-colors uppercase tracking-wider"
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover_effects": "hover:-translate-y-1 hover:shadow-lg",
+    "loading": "animate-pulse bg-[#18181B]"
+  },
+  "media": {
+    "image_style": "grayscale hover:grayscale-0 transition-all duration-500 contrast-125",
+    "image_urls": {
+      "hero_background": "https://images.unsplash.com/photo-1763290892880-55d2de386741?q=80&w=2070&auto=format&fit=crop",
+      "racing_action": "https://images.unsplash.com/photo-1691388205947-15659f1a4820?q=80&w=2070&auto=format&fit=crop",
+      "crowd_atmosphere": "https://images.unsplash.com/photo-1728484227882-e4b1acd98a1b?q=80&w=2070&auto=format&fit=crop",
+      "logo_placeholder": "https://placehold.co/200x80/000000/00FF00?text=RACING+MAIL"
+    }
+  },
+  "accessibility": {
+    "contrast_check": "Ensure all text on green backgrounds is BLACK. White text on green fails WCAG.",
+    "focus_states": "Visible focus rings using the primary neon color are mandatory."
+  },
+  "instructions_to_main_agent": [
+    "1. IMPLEMENT DARK MODE ONLY. Do not create a light mode toggle.",
+    "2. OVERRIDE Tailwind config colors to match the 'colors' section exactly.",
+    "3. USE 'Chivo' font for headings and 'JetBrains Mono' for all numbers/stats.",
+    "4. FOR DASHBOARDS: Use the 'Control Room' grid density. Minimize whitespace between data points.",
+    "5. FOR MARKETING: Use the 'Tetris' grid. Big typography, negative space, and neon accents.",
+    "6. USE Recharts for data visualization. Style charts with dark backgrounds and neon lines.",
+    "7. DO NOT use gradients for main backgrounds. Use solid #020202.",
+    "8. ALWAYS use the 'data-testid' attribute for interactive elements."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid generic 'AI slop' designs. Be bold with the black/green contrast.",
+    "Don't center everything. Use asymmetry.",
+    "Use 'sonner' for toasts.",
+    "Components must use named exports.",
+    "Pages must use default exports."
+  ]
+}
