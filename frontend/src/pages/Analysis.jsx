@@ -820,7 +820,12 @@ export const Analysis = () => {
                   ))}
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-border">
+                <div className="mt-6 pt-6 border-t border-border space-y-3">
+                  <div className="p-3 bg-blue-500/5 border border-blue-500/20 rounded">
+                    <p className="text-xs text-text-secondary">
+                      <strong className="text-blue-400">⏱️ Time-Sensitive:</strong> Verify current race conditions, scratchings, and market movements before betting. Analysis based on data at time of collection.
+                    </p>
+                  </div>
                   <div className="text-xs text-text-muted">
                     Processing time: {results.processing_time?.toFixed(2)}s
                   </div>
