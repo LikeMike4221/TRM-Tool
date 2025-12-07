@@ -94,9 +94,6 @@ export const Analysis = () => {
       
       setTrack(raceCard.track);
       setRaceNumber(raceCard.race_number.toString());
-      setDistance(raceCard.distance.toString());
-      setRaceClass(raceCard.race_class);
-      setTrackCondition(raceCard.track_condition);
       
       const horsesData = raceCard.horses.map(h => ({
         name: h.name,
