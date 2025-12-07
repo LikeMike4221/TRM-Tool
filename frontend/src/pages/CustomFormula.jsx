@@ -122,6 +122,77 @@ export const CustomFormula = () => {
     }
   };
 
+  const testFormula = async () => {
+    setTesting(true);
+    try {
+      // Load sample race data and test the current weights
+      const response = await api.post('/analysis/run-custom', {
+        weights: customWeights,
+        race_data: {
+          track: "Flemington",
+          race_number: 1,
+          distance: 1400,
+          race_class: "BM78",
+          track_condition: "Good 4",
+          horses: [
+            {
+              name: "Test Horse 1",
+              barrier: 4,
+              weight: 57.5,
+              jockey: "J. McDonald",
+              trainer: "C. Waller",
+              current_odds: 3.5,
+              last_starts: [
+                {finish: 2, distance: 1200, track: "Flemington", condition: "Good 4"},
+                {finish: 1, distance: 1400, track: "Caulfield", condition: "Good 3"}
+              ],
+              career_stats: {starts: 12, wins: 3, places: 5, earnings: 150000}
+            },
+            {
+              name: "Test Horse 2",
+              barrier: 1,
+              weight: 56.0,
+              jockey: "D. Oliver",
+              trainer: "D. Freedman",
+              current_odds: 5.0,
+              last_starts: [
+                {finish: 3, distance: 1400, track: "Flemington", condition: "Good 4"},
+                {finish: 4, distance: 1600, track: "Randwick", condition: "Soft 6"}
+              ],
+              career_stats: {starts: 8, wins: 1, places: 3, earnings: 80000}
+            },
+            {
+              name: "Test Horse 3",
+              barrier: 7,
+              weight: 58.0,
+              jockey: "M. Williams",
+              trainer: "P. Moody",
+              current_odds: 8.0,
+              last_starts: [
+                {finish: 5, distance: 1400, track: "Caulfield", condition: "Heavy 8"},
+                {finish: 2, distance: 1200, track: "Moonee Valley", condition: "Good 4"}
+              ],
+              career_stats: {starts: 15, wins: 4, places: 7, earnings: 200000}
+            }
+          ]
+        }
+      });
+      
+      toast.success('Formula tested! Viewing results...');
+      
+      // Store results temporarily and navigate to a results view
+      // For now, just show top pick
+      const topPick = response.data.top_pick;
+      if (topPick) {
+        toast.info(`Top Pick: ${topPick.horse_name} (Score: ${topPick.scores.total.toFixed(1)})`);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to test formula');
+    } finally {
+      setTesting(false);
+    }
+  };
+
   if (!hasAccess) {
     return (
       <div className="min-h-screen bg-background pt-24 pb-12 px-4">
