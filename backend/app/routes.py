@@ -423,6 +423,175 @@ async def create_checkout_session(
         logger.error(f"Stripe error: {e}")
         raise HTTPException(status_code=500, detail="Payment processing error")
 
+# ============ CUSTOM FORMULA ROUTES ============
+
+@router.get("/custom-formulas/available-factors")
+async def get_available_factors():
+    """Get all available factors for custom formulas"""
+    return {
+        "factors": CustomScoringSystem.AVAILABLE_FACTORS,
+        "categories": list(set(f["category"] for f in CustomScoringSystem.AVAILABLE_FACTORS.values()))
+    }
+
+@router.post("/custom-formulas/save")
+async def save_custom_formula(
+    formula_data: Dict[str, Any],
+    current_user: User = Depends(require_subscription("pro"))
+):
+    """Save a custom formula (Pro+ feature)"""
+    formula_id = str(uuid.uuid4())
+    
+    formula_doc = {
+        "id": formula_id,
+        "user_id": current_user.id,
+        "name": formula_data.get("name", "My Custom Formula"),
+        "description": formula_data.get("description", ""),
+        "weights": formula_data.get("weights", {}),
+        "created_at": datetime.now().isoformat(),
+        "updated_at": datetime.now().isoformat()
+    }
+    
+    await db.custom_formulas.insert_one(formula_doc)
+    
+    return {
+        "success": True,
+        "formula_id": formula_id,
+        "message": "Custom formula saved successfully"
+    }
+
+@router.get("/custom-formulas/list")
+async def list_custom_formulas(
+    current_user: User = Depends(require_subscription("pro")),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """List user's custom formulas (Pro+ feature)"""
+    formulas = await db.custom_formulas.find(
+        {"user_id": current_user.id},
+        {"_id": 0}
+    ).to_list(100)
+    
+    return {"formulas": formulas}
+
+@router.get("/custom-formulas/{formula_id}")
+async def get_custom_formula(
+    formula_id: str,
+    current_user: User = Depends(require_subscription("pro")),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Get a specific custom formula"""
+    formula = await db.custom_formulas.find_one(
+        {"id": formula_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    
+    if not formula:
+        raise HTTPException(status_code=404, detail="Formula not found")
+    
+    return formula
+
+@router.delete("/custom-formulas/{formula_id}")
+async def delete_custom_formula(
+    formula_id: str,
+    current_user: User = Depends(require_subscription("pro")),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Delete a custom formula"""
+    result = await db.custom_formulas.delete_one(
+        {"id": formula_id, "user_id": current_user.id}
+    )
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Formula not found")
+    
+    return {"success": True, "message": "Formula deleted"}
+
+@router.post("/analysis/run-custom")
+async def run_custom_analysis(
+    request: Dict[str, Any],
+    current_user: User = Depends(require_subscription("pro")),
+    db: AsyncIOMotorDatabase = Depends(get_db)
+):
+    """Run analysis with custom formula (Pro+ feature)"""
+    start_time = datetime.now()
+    
+    # Get formula
+    formula_id = request.get("formula_id")
+    if formula_id:
+        formula = await db.custom_formulas.find_one({"id": formula_id, "user_id": current_user.id})
+        if not formula:
+            raise HTTPException(status_code=404, detail="Formula not found")
+        weights = formula["weights"]
+        formula_name = formula["name"]
+    else:
+        # Use weights directly from request
+        weights = request.get("weights", {})
+        formula_name = "Custom Analysis"
+    
+    # Initialize custom scorer
+    scorer = CustomScoringSystem(custom_weights=weights)
+    
+    # Parse race data
+    race_data_dict = request["race_data"]
+    race_data = RaceData(**race_data_dict)
+    
+    # Analyze each horse
+    results = []
+    for horse_dict in race_data.horses:
+        horse = HorseData(**horse_dict)
+        scores = scorer.analyze_horse(horse, race_data, [HorseData(**h) for h in race_data_dict["horses"]])
+        fair_price = scorer.calculate_fair_price(scores.total)
+        recommendation, confidence = scorer.generate_recommendation(
+            scores.total, fair_price, horse.current_odds
+        )
+        
+        horse_analysis = HorseAnalysis(
+            horse_name=horse.name,
+            barrier=horse.barrier,
+            jockey=horse.jockey,
+            trainer=horse.trainer,
+            scores=scores,
+            fair_price=fair_price,
+            market_price=horse.current_odds,
+            value_rating=recommendation,
+            recommendation=recommendation,
+            confidence=confidence
+        )
+        results.append(horse_analysis)
+    
+    # Sort by total score
+    results.sort(key=lambda x: x.scores.total, reverse=True)
+    
+    # Processing time
+    processing_time = (datetime.now() - start_time).total_seconds()
+    
+    # Create analysis result
+    analysis_id = str(uuid.uuid4())
+    analysis = {
+        "id": analysis_id,
+        "user_id": current_user.id,
+        "system_used": f"custom_{formula_id}" if formula_id else "custom",
+        "formula_name": formula_name,
+        "race_data": race_data_dict,
+        "results": [r.model_dump() for r in results],
+        "top_pick": results[0].model_dump() if results else None,
+        "processing_time": processing_time,
+        "created_at": datetime.now().isoformat()
+    }
+    
+    # Save to database
+    await db.analyses.insert_one(analysis)
+    
+    return AnalysisResult(
+        id=analysis_id,
+        user_id=current_user.id,
+        system_used=AnalysisSystem.HYBRID,  # Use hybrid for display
+        race_data=race_data,
+        results=results,
+        top_pick=results[0] if results else None,
+        processing_time=processing_time,
+        created_at=datetime.now()
+    )
+
 # ============ STATS ROUTES ============
 
 @router.get("/stats/dashboard")
