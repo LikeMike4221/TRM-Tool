@@ -31,6 +31,8 @@ export const Analysis = () => {
 
   const [loadingSampleData, setLoadingSampleData] = useState(false);
   const [showingMeetings, setShowingMeetings] = useState(false);
+  const [runningFullMeeting, setRunningFullMeeting] = useState(false);
+  const [meetingResults, setMeetingResults] = useState(null);
 
   // Check for custom formula from session storage
   useEffect(() => {
