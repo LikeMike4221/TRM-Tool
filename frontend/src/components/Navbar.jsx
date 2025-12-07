@@ -85,6 +85,19 @@ export const Navbar = () => {
               >
                 Pricing
               </Link>
+              {(user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise') && (
+                <Link
+                  to="/custom-formula"
+                  className={`text-sm font-medium uppercase tracking-wider transition-colors ${
+                    isActive('/custom-formula')
+                      ? 'text-primary'
+                      : 'text-zinc-400 hover:text-primary'
+                  }`}
+                  data-testid="nav-custom-formula"
+                >
+                  🔧 Custom
+                </Link>
+              )}
             </div>
           )}
 
