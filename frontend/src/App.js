@@ -76,6 +76,8 @@ function App() {
             <Route path="/responsible-gambling" element={<ResponsibleGambling />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/help" element={<UserGuide />} />
+            <Route path="/user-guide" element={<UserGuide />} />
             
             <Route
               path="/dashboard"
