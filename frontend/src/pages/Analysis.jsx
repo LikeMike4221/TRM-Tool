@@ -22,9 +22,6 @@ export const Analysis = () => {
   // Race data
   const [track, setTrack] = useState('');
   const [raceNumber, setRaceNumber] = useState('');
-  const [distance, setDistance] = useState('1400');
-  const [raceClass, setRaceClass] = useState('BM78');
-  const [trackCondition, setTrackCondition] = useState('Good 4');
   
   // Horses array
   const [horses, setHorses] = useState([
