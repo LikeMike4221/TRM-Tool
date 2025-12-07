@@ -33,7 +33,7 @@ router = APIRouter()
 PRICING_CONFIG = {
     SubscriptionTier.FREE: {
         "price": 0,
-        "features": ["2 analyses per day", "Basic 26-Chapter analysis", "24h data delay"],
+        "features": ["2 analyses per day", "CFS analysis system", "24h data delay"],
         "limits": {"daily_analyses": 2, "historical_days": 7}
     },
     SubscriptionTier.BASIC: {
