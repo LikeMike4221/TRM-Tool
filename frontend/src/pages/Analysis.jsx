@@ -97,6 +97,27 @@ export const Analysis = () => {
     }
   };
 
+  const showTodaysRaces = async () => {
+    setShowingMeetings(true);
+    try {
+      const response = await dataAPI.getTodaysMeetings();
+      const meetings = response.data.meetings || [];
+      
+      if (meetings.length > 0) {
+        const raceList = meetings.slice(0, 5).map(m => 
+          `${m.track} R${m.race_number} (${m.distance}m)`
+        ).join(', ');
+        toast.info(`Today's Races: ${raceList}`, { duration: 8000 });
+      } else {
+        toast.warning('No scheduled races found for today. Use "Load Sample" for demo data.');
+      }
+    } catch (error) {
+      toast.error('Could not fetch today\'s schedule');
+    } finally {
+      setShowingMeetings(false);
+    }
+  };
+
   const autoFetchRace = async () => {
     if (!track || !raceNumber) {
       toast.error('Please enter track name and race number first');
