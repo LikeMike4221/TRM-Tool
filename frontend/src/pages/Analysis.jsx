@@ -440,9 +440,9 @@ export const Analysis = () => {
           </div>
 
           {/* Results */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1" ref={resultsRef}>
             {results ? (
-              <div className="glass rounded-lg p-6 border border-border sticky top-24">
+              <div className="glass rounded-lg p-6 border border-border sticky top-24" data-testid="analysis-results-panel">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="font-chivo font-bold text-2xl">Results</h2>
                   <span className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-mono font-bold text-primary">
