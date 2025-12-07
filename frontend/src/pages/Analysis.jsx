@@ -53,8 +53,15 @@ export const Analysis = () => {
 
   // Update available tracks when country changes
   useEffect(() => {
-    const tracks = getMajorTracks(selectedCountry);
-    setAvailableTracks(tracks);
+    if (selectedCountry === 'AU') {
+      // For Australia, get all tracks (we'll group by state in UI)
+      const tracks = getTracksByCountry('AU');
+      setAvailableTracks(tracks);
+    } else {
+      // For other countries, show major tracks
+      const tracks = getMajorTracks(selectedCountry);
+      setAvailableTracks(tracks);
+    }
   }, [selectedCountry]);
 
   const handleCountryChange = (countryCode) => {
