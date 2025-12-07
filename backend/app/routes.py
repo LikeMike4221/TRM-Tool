@@ -19,6 +19,7 @@ from app.auth import (
 )
 from app.chapter_scoring import ChapterScoringSystem
 from app.prs_scoring import PRSSystem
+from app.custom_scoring import CustomScoringSystem
 from app.data_scraper import scraper
 from app.live_data_fetcher import live_fetcher
 
