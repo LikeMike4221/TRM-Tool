@@ -383,13 +383,22 @@ export const Analysis = () => {
               </div>
 
               {/* Instructions */}
-              <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <p className="text-sm text-text-secondary mb-2">
-                  <span className="text-primary font-bold">💡 Quick Start:</span> Click <span className="font-bold text-primary">"📅 Today"</span> or <span className="font-bold text-primary">"📅 Tomorrow"</span> to see available races, then enter track & race number and click <span className="font-bold text-primary">"Auto-Fetch"</span>.
-                </p>
-                <p className="text-xs text-text-muted">
-                  <span className="font-bold">Note:</span> Live data is available for today's and tomorrow's scheduled races. Use <span className="font-mono">"Load Sample"</span> for instant demo data anytime.
-                </p>
+              <div className="mb-4 p-3 bg-surface-highlight border border-border rounded-lg">
+                <div className="flex items-start gap-3">
+                  <div className="text-2xl">💡</div>
+                  <div className="flex-1">
+                    <p className="text-sm font-bold text-primary mb-2">Getting Live Race Data:</p>
+                    <ol className="text-xs text-text-secondary space-y-1 ml-4 list-decimal">
+                      <li>Visit <a href="https://www.racing.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">racing.com</a> to see today's actual races</li>
+                      <li>Find a race happening soon (e.g., "Flemington Race 5")</li>
+                      <li>Enter that track name and race number here</li>
+                      <li>Click <span className="font-bold text-primary">"Auto-Fetch"</span> - if the race is live, data loads automatically!</li>
+                    </ol>
+                    <p className="text-xs text-text-muted mt-2">
+                      <span className="font-bold">💡 Quick Demo:</span> Click <span className="font-mono bg-surface px-1 rounded">"Load Sample"</span> for instant realistic demo data - works perfectly for testing all features!
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
