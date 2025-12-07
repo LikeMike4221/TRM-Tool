@@ -436,7 +436,8 @@ async def get_available_factors():
 @router.post("/custom-formulas/save")
 async def save_custom_formula(
     formula_data: Dict[str, Any],
-    current_user: User = Depends(require_subscription("pro"))
+    current_user: User = Depends(require_subscription("pro")),
+    db: AsyncIOMotorDatabase = Depends(get_db)
 ):
     """Save a custom formula (Pro+ feature)"""
     formula_id = str(uuid.uuid4())
