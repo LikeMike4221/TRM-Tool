@@ -109,6 +109,7 @@ function App() {
               }
             />
           </Routes>
+          <Footer />
         </div>
       </BrowserRouter>
     </AuthProvider>
