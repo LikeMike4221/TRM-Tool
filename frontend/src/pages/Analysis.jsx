@@ -272,9 +272,22 @@ export const Analysis = () => {
           <h1 className="font-chivo font-black text-4xl md:text-5xl tracking-tight mb-2">
             Race Analysis
           </h1>
-          <p className="text-text-secondary">
+          <p className="text-text-secondary mb-4">
             Run comprehensive form analysis on any race using professional systems
           </p>
+          
+          {/* Live Data Explainer */}
+          <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <div className="flex items-start gap-3">
+              <div className="text-xl">ℹ️</div>
+              <div className="flex-1">
+                <p className="text-sm font-bold text-blue-400 mb-1">About Live Data</p>
+                <p className="text-xs text-text-secondary">
+                  Live race data is fetched from <strong>racing.com</strong> for races happening today. If a race isn't currently available, the system uses <strong>high-quality sample data</strong> that works identically for all analysis features. For best results, visit racing.com first to find races happening now, then use Auto-Fetch.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
