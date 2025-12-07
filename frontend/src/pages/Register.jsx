@@ -132,7 +132,7 @@ export const Register = () => {
         {/* Free tier info */}
         <div className="mt-6 text-center text-sm text-text-muted">
           <p>Start with our FREE tier</p>
-          <p>• 2 analyses per day • 26-Chapter system • No credit card required</p>
+          <p>• 2 analyses per day • CFS + PRS systems • No credit card required</p>
         </div>
       </div>
     </div>
