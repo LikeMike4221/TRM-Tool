@@ -385,10 +385,10 @@ export const Analysis = () => {
               {/* Instructions */}
               <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-lg">
                 <p className="text-sm text-text-secondary mb-2">
-                  <span className="text-primary font-bold">💡 Quick Start:</span> Enter track name & race number, then click <span className="font-bold text-primary">"Auto-Fetch"</span> to load live data automatically.
+                  <span className="text-primary font-bold">💡 Quick Start:</span> Click <span className="font-bold text-primary">"📅 Today"</span> or <span className="font-bold text-primary">"📅 Tomorrow"</span> to see available races, then enter track & race number and click <span className="font-bold text-primary">"Auto-Fetch"</span>.
                 </p>
                 <p className="text-xs text-text-muted">
-                  <span className="font-bold">Note:</span> Live data is only available for races scheduled today. If unavailable, the system uses realistic sample data for demonstration. Use <span className="font-mono">"Load Sample"</span> for instant demo data.
+                  <span className="font-bold">Note:</span> Live data is available for today's and tomorrow's scheduled races. Use <span className="font-mono">"Load Sample"</span> for instant demo data anytime.
                 </p>
               </div>
 
