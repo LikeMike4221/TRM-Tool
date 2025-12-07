@@ -1,0 +1,417 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { analysisAPI, dataAPI } from '../lib/api';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { toast } from 'sonner';
+import { PlayCircle, Plus, Trash2, TrendingUp, Award } from 'lucide-react';
+
+export const Analysis = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState(null);
+  
+  // Race data
+  const [track, setTrack] = useState('');
+  const [raceNumber, setRaceNumber] = useState('1');
+  const [distance, setDistance] = useState('1400');
+  const [raceClass, setRaceClass] = useState('BM78');
+  const [trackCondition, setTrackCondition] = useState('Good 4');
+  
+  // Horses array
+  const [horses, setHorses] = useState([
+    { name: '', barrier: '', weight: '', jockey: '', trainer: '', current_odds: '', last_starts: [], career_stats: {} }
+  ]);
+
+  const [loadingSampleData, setLoadingSampleData] = useState(false);
+
+  const addHorse = () => {
+    setHorses([...horses, { 
+      name: '', barrier: '', weight: '', jockey: '', trainer: '', current_odds: '',
+      last_starts: [], career_stats: {}
+    }]);
+  };
+
+  const removeHorse = (index) => {
+    const newHorses = horses.filter((_, i) => i !== index);
+    setHorses(newHorses);
+  };
+
+  const updateHorse = (index, field, value) => {
+    const newHorses = [...horses];
+    newHorses[index][field] = value;
+    setHorses(newHorses);
+  };
+
+  const loadSampleRace = async () => {
+    setLoadingSampleData(true);
+    try {
+      const response = await dataAPI.getRaceCard('Flemington', 1);
+      const raceCard = response.data;
+      
+      setTrack(raceCard.track);
+      setRaceNumber(raceCard.race_number.toString());
+      setDistance(raceCard.distance.toString());
+      setRaceClass(raceCard.race_class);
+      setTrackCondition(raceCard.track_condition);
+      
+      const horsesData = raceCard.horses.map(h => ({
+        name: h.name,
+        barrier: h.barrier.toString(),
+        weight: h.weight.toString(),
+        jockey: h.jockey,
+        trainer: h.trainer,
+        current_odds: h.current_odds ? h.current_odds.toString() : '',
+        last_starts: h.last_starts || [],
+        career_stats: h.career_stats || {}
+      }));
+      
+      setHorses(horsesData);
+      toast.success('Sample race loaded');
+    } catch (error) {
+      toast.error('Failed to load sample race');
+    } finally {
+      setLoadingSampleData(false);
+    }
+  };
+
+  const runAnalysis = async () => {
+    // Validation
+    if (!track || !distance || !raceClass || !trackCondition) {
+      toast.error('Please fill in all race details');
+      return;
+    }
+
+    if (horses.length === 0 || !horses[0].name) {
+      toast.error('Please add at least one horse');
+      return;
+    }
+
+    setLoading(true);
+    setResults(null);
+
+    try {
+      const payload = {
+        race_data: {
+          track,
+          race_number: parseInt(raceNumber),
+          distance: parseInt(distance),
+          race_class: raceClass,
+          track_condition: trackCondition,
+          horses: horses.map(h => ({
+            name: h.name,
+            barrier: parseInt(h.barrier) || 1,
+            weight: parseFloat(h.weight) || 57.0,
+            jockey: h.jockey,
+            trainer: h.trainer,
+            current_odds: h.current_odds ? parseFloat(h.current_odds) : null,
+            last_starts: h.last_starts || [],
+            career_stats: h.career_stats || { starts: 0, wins: 0, places: 0, earnings: 0 }
+          }))
+        },
+        system: 'chapter_26'
+      };
+
+      const response = await analysisAPI.runAnalysis(payload);
+      setResults(response.data);
+      toast.success('Analysis complete!');
+    } catch (error) {
+      const message = error.response?.data?.detail || 'Analysis failed';
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background pt-24 pb-12 px-4" data-testid="analysis-page">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="font-chivo font-black text-4xl md:text-5xl tracking-tight mb-2">
+            Race Analysis
+          </h1>
+          <p className="text-text-secondary">
+            Run comprehensive 26-Chapter analysis on any race
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Input Form */}
+          <div className="lg:col-span-2">
+            <div className="glass rounded-lg p-6 border border-border mb-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="font-chivo font-bold text-2xl">Race Details</h2>
+                <Button
+                  onClick={loadSampleRace}
+                  variant="outline"
+                  className="border-primary text-primary hover:bg-primary/10"
+                  disabled={loadingSampleData}
+                  data-testid="load-sample-btn"
+                >
+                  {loadingSampleData ? 'Loading...' : 'Load Sample'}
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="space-y-2">
+                  <Label>Track</Label>
+                  <Input
+                    value={track}
+                    onChange={(e) => setTrack(e.target.value)}
+                    placeholder="e.g., Flemington"
+                    className="bg-surface-highlight border-border"
+                    data-testid="track-input"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Race Number</Label>
+                  <Input
+                    type="number"
+                    value={raceNumber}
+                    onChange={(e) => setRaceNumber(e.target.value)}
+                    placeholder="1"
+                    className="bg-surface-highlight border-border"
+                    data-testid="race-number-input"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Distance (m)</Label>
+                  <Input
+                    type="number"
+                    value={distance}
+                    onChange={(e) => setDistance(e.target.value)}
+                    placeholder="1400"
+                    className="bg-surface-highlight border-border"
+                    data-testid="distance-input"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Race Class</Label>
+                  <Input
+                    value={raceClass}
+                    onChange={(e) => setRaceClass(e.target.value)}
+                    placeholder="BM78"
+                    className="bg-surface-highlight border-border"
+                    data-testid="race-class-input"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label>Track Condition</Label>
+                  <Input
+                    value={trackCondition}
+                    onChange={(e) => setTrackCondition(e.target.value)}
+                    placeholder="Good 4"
+                    className="bg-surface-highlight border-border"
+                    data-testid="track-condition-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Horses */}
+            <div className="glass rounded-lg p-6 border border-border">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="font-chivo font-bold text-2xl">Horses ({horses.length})</h2>
+                <Button
+                  onClick={addHorse}
+                  size="sm"
+                  className="bg-primary text-black font-bold hover:bg-primary/90"
+                  data-testid="add-horse-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Horse
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {horses.map((horse, idx) => (
+                  <div key={idx} className="border border-border rounded-lg p-4 bg-surface-highlight">
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="font-mono font-bold">Horse #{idx + 1}</span>
+                      {horses.length > 1 && (
+                        <Button
+                          onClick={() => removeHorse(idx)}
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-500 hover:text-red-400"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div className="md:col-span-3">
+                        <Input
+                          placeholder="Horse Name"
+                          value={horse.name}
+                          onChange={(e) => updateHorse(idx, 'name', e.target.value)}
+                          className="bg-surface border-border"
+                          data-testid={`horse-${idx}-name`}
+                        />
+                      </div>
+                      <Input
+                        type="number"
+                        placeholder="Barrier"
+                        value={horse.barrier}
+                        onChange={(e) => updateHorse(idx, 'barrier', e.target.value)}
+                        className="bg-surface border-border"
+                        data-testid={`horse-${idx}-barrier`}
+                      />
+                      <Input
+                        type="number"
+                        step="0.5"
+                        placeholder="Weight (kg)"
+                        value={horse.weight}
+                        onChange={(e) => updateHorse(idx, 'weight', e.target.value)}
+                        className="bg-surface border-border"
+                        data-testid={`horse-${idx}-weight`}
+                      />
+                      <Input
+                        type="number"
+                        step="0.1"
+                        placeholder="Odds"
+                        value={horse.current_odds}
+                        onChange={(e) => updateHorse(idx, 'current_odds', e.target.value)}
+                        className="bg-surface border-border"
+                        data-testid={`horse-${idx}-odds`}
+                      />
+                      <Input
+                        placeholder="Jockey"
+                        value={horse.jockey}
+                        onChange={(e) => updateHorse(idx, 'jockey', e.target.value)}
+                        className="bg-surface border-border md:col-span-3"
+                        data-testid={`horse-${idx}-jockey`}
+                      />
+                      <Input
+                        placeholder="Trainer"
+                        value={horse.trainer}
+                        onChange={(e) => updateHorse(idx, 'trainer', e.target.value)}
+                        className="bg-surface border-border md:col-span-3"
+                        data-testid={`horse-${idx}-trainer`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Button
+                onClick={runAnalysis}
+                className="w-full mt-6 bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all text-lg py-6"
+                disabled={loading}
+                data-testid="run-analysis-btn"
+              >
+                {loading ? (
+                  <>Analyzing...</>
+                ) : (
+                  <>
+                    <PlayCircle className="w-5 h-5 mr-2" />
+                    Run Analysis
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Results */}
+          <div className="lg:col-span-1">
+            {results ? (
+              <div className="glass rounded-lg p-6 border border-border sticky top-24">
+                <h2 className="font-chivo font-bold text-2xl mb-6">Results</h2>
+
+                {/* Top Pick */}
+                {results.top_pick && (
+                  <div className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Award className="w-5 h-5 text-primary" />
+                      <span className="text-sm text-primary uppercase font-bold tracking-wider">Top Pick</span>
+                    </div>
+                    <h3 className="font-chivo font-bold text-2xl mb-1">
+                      {results.top_pick.horse_name}
+                    </h3>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-3xl font-bold text-primary">
+                        {results.top_pick.scores.total.toFixed(1)}
+                      </span>
+                      <div className="text-right">
+                        <div className="text-xs text-text-muted">Fair Price</div>
+                        <div className="font-mono font-bold">${results.top_pick.fair_price.toFixed(2)}</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* All Results */}
+                <div className="space-y-3">
+                  {results.results.map((result, idx) => (
+                    <div
+                      key={idx}
+                      className={`p-4 rounded-lg border ${
+                        idx === 0
+                          ? 'bg-primary/5 border-primary/40'
+                          : 'bg-surface border-border'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <div className="font-mono font-bold text-lg">{result.horse_name}</div>
+                          <div className="text-xs text-text-muted">
+                            {result.jockey}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-bold text-xl text-primary">
+                            {result.scores.total.toFixed(1)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs mb-2">
+                        <div>
+                          <span className="text-text-muted">Fair:</span>
+                          <span className="font-mono font-bold ml-1">${result.fair_price.toFixed(2)}</span>
+                        </div>
+                        {result.market_price && (
+                          <div>
+                            <span className="text-text-muted">Market:</span>
+                            <span className="font-mono font-bold ml-1">${result.market_price.toFixed(2)}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <span className={`inline-block px-2 py-1 rounded text-xs font-bold ${
+                        result.recommendation.includes('VALUE') || result.recommendation.includes('BET')
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-zinc-800 text-zinc-400'
+                      }`}>
+                        {result.recommendation.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 pt-6 border-t border-border">
+                  <div className="text-xs text-text-muted">
+                    Processing time: {results.processing_time?.toFixed(2)}s
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="glass rounded-lg p-12 border border-border text-center sticky top-24">
+                <TrendingUp className="w-16 h-16 text-primary/30 mx-auto mb-4" />
+                <p className="text-text-secondary">
+                  Fill in race details and run analysis to see results
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Analysis;
