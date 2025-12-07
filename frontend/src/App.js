@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import Analysis from "./pages/Analysis";
 import History from "./pages/History";
 import Pricing from "./pages/Pricing";
+import CustomFormula from "./pages/CustomFormula";
 import "./App.css";
 
 // Protected Route wrapper
