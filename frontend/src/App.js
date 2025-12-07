@@ -15,6 +15,7 @@ import CustomFormula from "./pages/CustomFormula";
 import ResponsibleGambling from "./pages/ResponsibleGambling";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import RefundPolicy from "./pages/RefundPolicy";
+import UserGuide from "./pages/UserGuide";
 import "./App.css";
 
 // Protected Route wrapper
