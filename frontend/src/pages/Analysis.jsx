@@ -143,6 +143,46 @@ export const Analysis = () => {
     }
   };
 
+  const runFullMeeting = async () => {
+    if (!track || track.trim() === '') {
+      toast.error('Please enter a track name first');
+      return;
+    }
+
+    setRunningFullMeeting(true);
+    setMeetingResults(null);
+
+    try {
+      const response = await dataAPI.runFullMeeting({
+        track: track,
+        date: new Date().toISOString().split('T')[0],
+        system: analysisSystem === 'custom' ? 'cfs' : analysisSystem
+      });
+
+      const data = response.data;
+      setMeetingResults(data);
+      
+      toast.success(`🏁 Analyzed ${data.num_races} races at ${track}!`, {
+        description: `Processed in ${data.processing_time.toFixed(2)}s`
+      });
+
+      // Scroll to results
+      setTimeout(() => {
+        const resultsElement = document.getElementById('meeting-results');
+        if (resultsElement) {
+          resultsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+
+    } catch (error) {
+      toast.error('Failed to analyze full meeting', {
+        description: error.response?.data?.detail || 'Please try again'
+      });
+    } finally {
+      setRunningFullMeeting(false);
+    }
+  };
+
   const autoFetchRace = async () => {
     if (!track || !raceNumber) {
       toast.error('Please enter track name and race number first');
