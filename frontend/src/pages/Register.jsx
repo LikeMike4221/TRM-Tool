@@ -118,10 +118,42 @@ export const Register = () => {
               />
             </div>
 
+            {/* Age Verification */}
+            <div className="p-4 bg-yellow-500/10 border-2 border-yellow-500/30 rounded-lg">
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={ageConfirmed}
+                  onChange={(e) => setAgeConfirmed(e.target.checked)}
+                  className="mt-1 w-5 h-5 rounded border-2 border-yellow-500 bg-surface checked:bg-yellow-500 cursor-pointer flex-shrink-0"
+                  required
+                />
+                <span className="flex-1 text-sm text-text-secondary group-hover:text-primary transition-colors">
+                  <strong className="text-yellow-500">I confirm that I am 18 years of age or older</strong> and legally permitted to participate in gambling activities in my jurisdiction.
+                </span>
+              </label>
+            </div>
+
+            {/* Terms & Gambling Acknowledgment */}
+            <div className="p-4 bg-surface-highlight border border-border rounded-lg">
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-1 w-5 h-5 rounded border-2 border-primary bg-surface checked:bg-primary cursor-pointer flex-shrink-0"
+                  required
+                />
+                <span className="flex-1 text-sm text-text-secondary group-hover:text-primary transition-colors">
+                  I have read and agree to the <Link to="/terms-of-service" className="text-primary hover:underline" target="_blank">Terms of Service</Link>, <Link to="/privacy-policy" className="text-primary hover:underline" target="_blank">Privacy Policy</Link>, and <Link to="/responsible-gambling" className="text-primary hover:underline" target="_blank">Responsible Gambling</Link> guidelines. I understand that gambling involves risk and accept full responsibility for my actions.
+                </span>
+              </label>
+            </div>
+
             <Button
               type="submit"
-              className="w-full bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all"
-              disabled={loading}
+              className="w-full bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={loading || !ageConfirmed || !termsAccepted}
               data-testid="register-submit-btn"
             >
               {loading ? 'Creating account...' : 'Create Account'}
