@@ -338,11 +338,16 @@ async def auto_fetch_race(track: str, race_number: int):
 
 @router.get("/data/todays-meetings")
 async def get_todays_meetings_live():
-    """Get today's race meetings from live sources"""
+    """Get today's race meetings from live sources with availability info"""
     try:
         meetings = await live_fetcher.fetch_todays_meetings()
+        
+        # Add helpful message about data availability
+        message = "Today's scheduled races. Note: Detailed race cards may not be available until closer to race time."
+        
         return {
             "success": True,
+            "message": message,
             "date": datetime.now().date().isoformat(),
             "meetings": meetings
         }
