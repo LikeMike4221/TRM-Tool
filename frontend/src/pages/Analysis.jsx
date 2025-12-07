@@ -13,6 +13,8 @@ export const Analysis = () => {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState(null);
   const [analysisSystem, setAnalysisSystem] = useState('cfs');
+  const [customFormulaId, setCustomFormulaId] = useState(null);
+  const [customFormulaName, setCustomFormulaName] = useState('');
   const resultsRef = React.useRef(null);
   
   // Race data
