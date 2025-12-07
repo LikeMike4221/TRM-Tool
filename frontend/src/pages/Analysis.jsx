@@ -35,7 +35,7 @@ export const Analysis = () => {
   useEffect(() => {
     const formulaId = sessionStorage.getItem('customFormulaId');
     const formulaName = sessionStorage.getItem('customFormulaName');
-    if (formulaId && formulaName && user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise') {
+    if (formulaId && formulaName && (user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise')) {
       setCustomFormulaId(formulaId);
       setCustomFormulaName(formulaName);
       setAnalysisSystem('custom');
