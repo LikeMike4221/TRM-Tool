@@ -261,13 +261,20 @@ export const Analysis = () => {
                 </div>
               </div>
 
+              {/* Instructions */}
+              <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                <p className="text-sm text-text-secondary">
+                  <span className="text-primary font-bold">💡 Quick Start:</span> Enter track name & race number, then click <span className="font-bold text-primary">"Auto-Fetch"</span> to load live data automatically. Or use <span className="font-mono">"Load Sample"</span> for demo data.
+                </p>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div className="space-y-2">
                   <Label>Track</Label>
                   <Input
                     value={track}
                     onChange={(e) => setTrack(e.target.value)}
-                    placeholder="e.g., Flemington"
+                    placeholder="e.g., Flemington, Randwick, Caulfield"
                     className="bg-surface-highlight border-border"
                     data-testid="track-input"
                   />
@@ -279,6 +286,8 @@ export const Analysis = () => {
                     value={raceNumber}
                     onChange={(e) => setRaceNumber(e.target.value)}
                     placeholder="1"
+                    min="1"
+                    max="12"
                     className="bg-surface-highlight border-border"
                     data-testid="race-number-input"
                   />
