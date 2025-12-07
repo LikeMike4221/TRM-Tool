@@ -176,10 +176,13 @@ export const Analysis = () => {
           setHorses(horsesData);
           
           if (result.source === 'live') {
-            toast.success(`✅ Live race data loaded for ${track} R${raceNumber}!`);
+            toast.success(`✅ Live race data loaded for ${track} R${raceNumber}!`, {
+              description: 'Using real-time data from racing.com'
+            });
           } else {
-            toast.warning(`⚠️ Live data unavailable for ${track} R${raceNumber}`, {
-              description: 'Using realistic sample data. Try races scheduled for today or use "Load Sample" for demo.'
+            toast.info(`📋 ${track} R${raceNumber} - Using Sample Data`, {
+              description: 'Live race not found on racing.com. Loaded realistic sample data for demonstration. Visit racing.com to find races happening now.',
+              duration: 6000
             });
           }
         } else {
