@@ -231,8 +231,8 @@ export const Analysis = () => {
                     }`}
                     data-testid="system-chapter"
                   >
-                    <div className="font-bold text-sm mb-1">26-Chapter</div>
-                    <div className="text-xs opacity-80">Comprehensive</div>
+                    <div className="font-bold text-sm mb-1">CFS</div>
+                    <div className="text-xs opacity-80">Form System</div>
                   </button>
                   <button
                     onClick={() => setAnalysisSystem('prs')}
