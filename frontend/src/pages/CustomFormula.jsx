@@ -346,6 +346,21 @@ export const CustomFormula = () => {
                   <Save className="w-4 h-4 mr-2" />
                   Save Formula
                 </Button>
+
+                <div className="pt-3 border-t border-border">
+                  <Button
+                    onClick={testFormula}
+                    variant="outline"
+                    className="w-full border-primary text-primary hover:bg-primary/10"
+                    disabled={testing}
+                  >
+                    <PlayCircle className="w-4 h-4 mr-2" />
+                    {testing ? 'Testing...' : 'Test with Sample Race'}
+                  </Button>
+                  <p className="text-xs text-text-muted mt-2 text-center">
+                    Test your current weights with sample data
+                  </p>
+                </div>
               </div>
             </div>
 
