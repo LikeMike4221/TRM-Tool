@@ -537,9 +537,8 @@ async def run_custom_analysis(
     
     # Analyze each horse
     results = []
-    for horse_dict in race_data.horses:
-        horse = HorseData(**horse_dict)
-        scores = scorer.analyze_horse(horse, race_data, [HorseData(**h) for h in race_data_dict["horses"]])
+    for horse in race_data.horses:
+        scores = scorer.analyze_horse(horse, race_data, race_data.horses)
         fair_price = scorer.calculate_fair_price(scores.total)
         recommendation, confidence = scorer.generate_recommendation(
             scores.total, fair_price, horse.current_odds
