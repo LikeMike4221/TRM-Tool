@@ -339,6 +339,24 @@ export const Analysis = () => {
             Run comprehensive form analysis on any race using professional systems
           </p>
           
+          {/* Responsible Gambling Reminder */}
+          <div className="p-3 bg-yellow-500/5 border border-yellow-500/20 rounded-lg mb-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2 flex-1">
+                <span className="text-yellow-500 text-sm">⚠️</span>
+                <p className="text-xs text-text-secondary">
+                  <strong className="text-yellow-500">Gamble Responsibly</strong> • For entertainment only • Never bet more than you can afford to lose
+                </p>
+              </div>
+              <Link 
+                to="/responsible-gambling" 
+                className="text-xs text-primary hover:underline whitespace-nowrap font-bold"
+              >
+                Get Help →
+              </Link>
+            </div>
+          </div>
+
           {/* Live Data Explainer */}
           <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
             <div className="flex items-start gap-3">
