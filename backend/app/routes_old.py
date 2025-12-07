@@ -15,7 +15,7 @@ from app.models import (
 )
 from app.auth import (
     verify_password, get_password_hash, create_access_token, 
-    decode_token, oauth2_scheme, require_subscription, get_current_user
+    decode_token, oauth2_scheme, require_subscription
 )
 from app.chapter_scoring import ChapterScoringSystem
 from app.prs_scoring import PRSSystem
