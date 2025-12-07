@@ -548,19 +548,46 @@ export const Analysis = () => {
                         data-testid="track-input"
                       />
                       {showTrackSelector && availableTracks.length > 0 && (
-                        <div className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                          {availableTracks.map((t, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => handleTrackSelect(t.name)}
-                              className="w-full px-3 py-2 text-left text-sm hover:bg-primary/10 hover:text-primary transition-all border-b border-border last:border-0"
-                            >
-                              <div className="font-bold">{t.name}</div>
-                              <div className="text-xs text-text-muted">
-                                {t.city} {t.state || t.region} {t.major && '⭐'}
+                        <div className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-lg shadow-lg max-h-80 overflow-y-auto">
+                          {selectedCountry === 'AU' ? (
+                            // Australian tracks grouped by state
+                            Object.entries(getAustralianTracksByState()).map(([stateCode, stateTracks]) => (
+                              <div key={stateCode}>
+                                <div className="px-3 py-2 bg-surface-highlight border-b border-border sticky top-0">
+                                  <div className="text-xs font-bold text-primary">{stateCode} - {getStateFullName(stateCode)}</div>
+                                </div>
+                                {stateTracks.map((t, idx) => (
+                                  <button
+                                    key={`${stateCode}-${idx}`}
+                                    onClick={() => handleTrackSelect(t.name)}
+                                    className="w-full px-4 py-2 text-left text-sm hover:bg-primary/10 hover:text-primary transition-all border-b border-border/50 last:border-0"
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <div>
+                                        <div className="font-bold">{t.name}</div>
+                                        <div className="text-xs text-text-muted">{t.city}</div>
+                                      </div>
+                                      {t.major && <span className="text-yellow-500">⭐</span>}
+                                    </div>
+                                  </button>
+                                ))}
                               </div>
-                            </button>
-                          ))}
+                            ))
+                          ) : (
+                            // Other countries - simple list
+                            availableTracks.map((t, idx) => (
+                              <button
+                                key={idx}
+                                onClick={() => handleTrackSelect(t.name)}
+                                className="w-full px-3 py-2 text-left text-sm hover:bg-primary/10 hover:text-primary transition-all border-b border-border last:border-0"
+                              >
+                                <div className="font-bold">{t.name}</div>
+                                <div className="text-xs text-text-muted">
+                                  {t.city} {t.state || t.region} {t.major && '⭐'}
+                                </div>
+                              </button>
+                            ))
+                          )}
                         </div>
                       )}
                     </div>
