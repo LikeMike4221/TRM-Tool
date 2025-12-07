@@ -28,7 +28,7 @@ async def root():
     return {
         "message": "Racing Mail Analytics API",
         "version": "1.0.0",
-        "systems": ["26-Chapter", "PRS (Coming Soon)", "Hybrid (Coming Soon)"],
+        "systems": ["CFS (Comprehensive Form System)", "PRS (Performance Rating System)", "Hybrid"],
         "status": "operational"
     }
 
