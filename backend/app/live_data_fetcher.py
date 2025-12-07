@@ -299,15 +299,22 @@ class LiveDataFetcher:
         
         return race_data if race_data["horses"] else None
     
-    def _get_sample_meetings(self) -> List[Dict[str, Any]]:
+    def _get_sample_meetings(self, target_date: Optional[date] = None) -> List[Dict[str, Any]]:
         """Return sample meetings when live data unavailable"""
+        if target_date is None:
+            target_date = date.today()
+        
+        date_label = "Today" if target_date == date.today() else "Tomorrow"
+        
         return [
             {
                 "track": "Flemington",
                 "race_number": 1,
                 "race_time": "13:00",
                 "distance": 1200,
-                "race_class": "BM78"
+                "race_class": "BM78",
+                "date": target_date.strftime('%Y-%m-%d'),
+                "date_label": date_label
             },
             {
                 "track": "Randwick",
