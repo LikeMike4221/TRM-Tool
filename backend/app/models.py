@@ -10,7 +10,7 @@ class SubscriptionTier(str, Enum):
     ENTERPRISE = "enterprise"
 
 class AnalysisSystem(str, Enum):
-    CHAPTER_26 = "chapter_26"
+    CFS = "cfs"
     PRS = "prs"
     HYBRID = "hybrid"
 
