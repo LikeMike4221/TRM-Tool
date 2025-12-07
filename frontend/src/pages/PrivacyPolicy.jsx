@@ -159,7 +159,7 @@ export const PrivacyPolicy = () => {
               <li><strong>Object:</strong> Object to certain data processing activities</li>
             </ul>
             <p className="text-text-secondary mt-3">
-              To exercise these rights, contact us at <a href="mailto:privacy@racingmail.com" className="text-primary hover:underline">privacy@racingmail.com</a>
+              To exercise these rights, contact us at <a href="mailto:support@theracingmail.com.au" className="text-primary hover:underline">support@theracingmail.com.au</a>
             </p>
           </div>
 
@@ -211,8 +211,8 @@ export const PrivacyPolicy = () => {
               If you have questions about this privacy policy or your personal data:
             </p>
             <div className="space-y-2 text-text-secondary">
-              <div>Email: <a href="mailto:privacy@racingmail.com" className="text-primary hover:underline">privacy@racingmail.com</a></div>
-              <div>Support: <a href="mailto:support@racingmail.com" className="text-primary hover:underline">support@racingmail.com</a></div>
+              <div>Email: <a href="mailto:support@theracingmail.com.au" className="text-primary hover:underline">support@theracingmail.com.au</a></div>
+              <div>Support: <a href="mailto:support@theracingmail.com.au" className="text-primary hover:underline">support@theracingmail.com.au</a></div>
             </div>
           </div>
         </div>

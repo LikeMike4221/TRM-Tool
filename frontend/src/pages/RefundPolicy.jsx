@@ -164,7 +164,7 @@ export const RefundPolicy = () => {
             </p>
             <div className="flex items-center gap-2 text-text-secondary">
               <Mail className="w-5 h-5 text-primary" />
-              <span>Email: <a href="mailto:support@racingmail.com" className="text-primary hover:underline">support@racingmail.com</a></span>
+              <span>Email: <a href="mailto:support@theracingmail.com.au" className="text-primary hover:underline">support@theracingmail.com.au</a></span>
             </div>
             <p className="text-text-muted text-sm mt-4">
               Please include your account email, transaction ID, and a description of the issue.

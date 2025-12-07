@@ -116,7 +116,7 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="mailto:support@racingmail.com" className="hover:text-primary transition-colors">
+                <a href="mailto:support@theracingmail.com.au" className="hover:text-primary transition-colors">
                   Contact Support
                 </a>
               </li>
