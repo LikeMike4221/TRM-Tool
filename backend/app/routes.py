@@ -103,7 +103,7 @@ async def register(user_data: UserCreate, db: AsyncIOMotorDatabase = Depends(get
         "subscription_status": "active",
         "subscription_expires": None,
         "stripe_customer_id": None,
-        "preferred_system": AnalysisSystem.CHAPTER_26,
+        "preferred_system": AnalysisSystem.CFS,
         "created_at": datetime.now().isoformat()
     }
     
