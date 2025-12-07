@@ -246,7 +246,7 @@ export const Analysis = () => {
               {/* Analysis System Selector */}
               <div className="mb-6 p-4 bg-surface-highlight rounded-lg border border-border">
                 <Label className="text-sm font-medium mb-3 block">Analysis System</Label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className={`grid gap-3 ${(user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise') ? 'grid-cols-4' : 'grid-cols-3'}`}>
                   <button
                     onClick={() => setAnalysisSystem('cfs')}
                     className={`p-3 rounded-lg border-2 transition-all ${
