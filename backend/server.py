@@ -12,7 +12,7 @@ load_dotenv(ROOT_DIR / '.env')
 # Create the main app
 app = FastAPI(
     title="Racing Mail Analytics API",
-    description="Professional horse racing analytics using 26-Chapter and PRS systems",
+    description="Professional horse racing analytics using CFS and PRS systems",
     version="1.0.0"
 )
 
