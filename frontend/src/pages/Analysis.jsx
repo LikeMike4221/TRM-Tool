@@ -78,6 +78,58 @@ export const Analysis = () => {
     }
   };
 
+  const autoFetchRace = async () => {
+    if (!track || !raceNumber) {
+      toast.error('Please enter track name and race number first');
+      return;
+    }
+
+    setLoadingSampleData(true);
+    try {
+      const response = await dataAPI.autoFetchRace(track, parseInt(raceNumber));
+      const result = response.data;
+      
+      if (result.success) {
+        const raceCard = result.data;
+        
+        // Update race details
+        setDistance(raceCard.distance?.toString() || '1400');
+        setRaceClass(raceCard.race_class || 'Unknown');
+        setTrackCondition(raceCard.track_condition || 'Good 4');
+        
+        // Update horses
+        if (raceCard.horses && raceCard.horses.length > 0) {
+          const horsesData = raceCard.horses.map(h => ({
+            name: h.name || '',
+            barrier: h.barrier?.toString() || '',
+            weight: h.weight?.toString() || '57.0',
+            jockey: h.jockey || '',
+            trainer: h.trainer || '',
+            current_odds: h.current_odds ? h.current_odds.toString() : '',
+            last_starts: h.last_starts || [],
+            career_stats: h.career_stats || {}
+          }));
+          
+          setHorses(horsesData);
+          
+          if (result.source === 'live') {
+            toast.success(`Live race data loaded for ${track} R${raceNumber}!`);
+          } else {
+            toast.info('Using sample data (live data unavailable)');
+          }
+        } else {
+          toast.warning('No horse data found. Try another race or use sample data.');
+        }
+      }
+    } catch (error) {
+      const errorMsg = error.response?.data?.detail || 'Failed to fetch race data';
+      toast.error(errorMsg);
+      toast.info('Tip: Try "Load Sample" to test with demo data');
+    } finally {
+      setLoadingSampleData(false);
+    }
+  };
+
   const runAnalysis = async () => {
     // Validation
     if (!track || !distance || !raceClass || !trackCondition) {
