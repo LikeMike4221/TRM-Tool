@@ -93,7 +93,7 @@ export const Register = () => {
                 type="password"
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value);
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
                 className="bg-surface-highlight border-border focus:border-primary"
