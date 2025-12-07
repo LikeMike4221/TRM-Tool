@@ -309,6 +309,52 @@ async def get_race_card(track: str, race_number: int):
     race_card = await scraper.scrape_race_card(track, race_number)
     return race_card
 
+@router.get("/data/auto-fetch/{track}/{race_number}")
+async def auto_fetch_race(track: str, race_number: int):
+    """Auto-fetch live race data from public sources"""
+    try:
+        # Try to fetch live data
+        race_data = await live_fetcher.fetch_race_details(track, race_number)
+        
+        if race_data:
+            return {
+                "success": True,
+                "source": "live",
+                "data": race_data
+            }
+        else:
+            # Fallback to sample data
+            sample_data = await scraper.scrape_race_card(track, race_number)
+            return {
+                "success": True,
+                "source": "sample",
+                "data": sample_data,
+                "message": "Live data unavailable. Using sample data for demonstration."
+            }
+    except Exception as e:
+        logger.error(f"Auto-fetch error: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch race data: {str(e)}")
+
+@router.get("/data/todays-meetings")
+async def get_todays_meetings_live():
+    """Get today's race meetings from live sources"""
+    try:
+        meetings = await live_fetcher.fetch_todays_meetings()
+        return {
+            "success": True,
+            "date": datetime.now().date().isoformat(),
+            "meetings": meetings
+        }
+    except Exception as e:
+        logger.error(f"Failed to fetch today's meetings: {e}")
+        # Return sample data on error
+        return {
+            "success": True,
+            "date": datetime.now().date().isoformat(),
+            "meetings": await scraper.get_todays_races(),
+            "source": "sample"
+        }
+
 # ============ SUBSCRIPTION ROUTES ============
 
 @router.get("/subscription/plans")
