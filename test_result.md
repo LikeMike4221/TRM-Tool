@@ -101,3 +101,98 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Comprehensive Frontend Testing for Racing Analytics Application - Verify CFS branding, Auto-Fetch feature, Logo size, Full Analysis Workflow, and System Selector functionality"
+
+frontend:
+  - task: "CFS Branding Verification (P0 - CRITICAL)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Analysis.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify NO instances of 'CHAPTER-26', '26-Chapter', or 'Chapter 26' appear anywhere in UI. Check Analysis System selector shows 'CFS' and results badge displays 'CFS'"
+
+  - task: "Auto-Fetch Feature Testing (P1)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Analysis.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Test Auto-Fetch button functionality - enter track name and race number, verify race data loads (live or sample)"
+
+  - task: "Logo Size Verification (P1)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Navbar.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Check navbar logo visibility and appropriate sizing across all pages"
+
+  - task: "Full Analysis Workflow (P1)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Analysis.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Test complete workflow: Register/Login → Analysis page → Select CFS → Fill race details → Add horses → Run analysis → Verify results with CFS badge"
+
+  - task: "System Selector Testing (P0)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Analysis.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Verify all three system buttons work: CFS, PRS, Hybrid. Check visual states and functionality"
+
+  - task: "Authentication Flow Testing"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Login.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Test registration and login functionality for accessing protected routes"
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+
+test_plan:
+  current_focus:
+    - "CFS Branding Verification (P0 - CRITICAL)"
+    - "System Selector Testing (P0)"
+    - "Auto-Fetch Feature Testing (P1)"
+    - "Full Analysis Workflow (P1)"
+    - "Logo Size Verification (P1)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "testing"
+    message: "Starting comprehensive frontend testing for Racing Analytics Application. Focus on P0 critical items first: CFS branding verification and system selector functionality. Will test complete user workflows and verify no legacy 'CHAPTER-26' branding remains."
