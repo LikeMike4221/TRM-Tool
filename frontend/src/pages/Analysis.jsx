@@ -34,6 +34,9 @@ export const Analysis = () => {
   const [showingMeetings, setShowingMeetings] = useState(false);
   const [runningFullMeeting, setRunningFullMeeting] = useState(false);
   const [meetingResults, setMeetingResults] = useState(null);
+  const [selectedCountry, setSelectedCountry] = useState('AU');
+  const [availableTracks, setAvailableTracks] = useState([]);
+  const [showTrackSelector, setShowTrackSelector] = useState(false);
 
   // Check for custom formula from session storage
   useEffect(() => {
