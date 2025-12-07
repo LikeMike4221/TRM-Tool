@@ -201,7 +201,7 @@ export const Analysis = () => {
                   <Button
                     onClick={autoFetchRace}
                     className="bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all"
-                    disabled={loadingSampleData || !track || !raceNumber}
+                    disabled={loadingSampleData || !track || !raceNumber || track.trim() === '' || raceNumber.trim() === ''}
                     data-testid="auto-fetch-btn"
                   >
                     {loadingSampleData ? 'Fetching...' : '🔍 Auto-Fetch'}
