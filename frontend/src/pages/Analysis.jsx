@@ -164,28 +164,39 @@ export const Analysis = () => {
     setResults(null);
 
     try {
-      const payload = {
-        race_data: {
-          track,
-          race_number: parseInt(raceNumber),
-          distance: parseInt(distance),
-          race_class: raceClass,
-          track_condition: trackCondition,
-          horses: horses.map(h => ({
-            name: h.name,
-            barrier: parseInt(h.barrier) || 1,
-            weight: parseFloat(h.weight) || 57.0,
-            jockey: h.jockey,
-            trainer: h.trainer,
-            current_odds: h.current_odds ? parseFloat(h.current_odds) : null,
-            last_starts: h.last_starts || [],
-            career_stats: h.career_stats || { starts: 0, wins: 0, places: 0, earnings: 0 }
-          }))
-        },
-        system: analysisSystem
+      const raceData = {
+        track,
+        race_number: parseInt(raceNumber),
+        distance: parseInt(distance),
+        race_class: raceClass,
+        track_condition: trackCondition,
+        horses: horses.map(h => ({
+          name: h.name,
+          barrier: parseInt(h.barrier) || 1,
+          weight: parseFloat(h.weight) || 57.0,
+          jockey: h.jockey,
+          trainer: h.trainer,
+          current_odds: h.current_odds ? parseFloat(h.current_odds) : null,
+          last_starts: h.last_starts || [],
+          career_stats: h.career_stats || { starts: 0, wins: 0, places: 0, earnings: 0 }
+        }))
       };
 
-      const response = await analysisAPI.runAnalysis(payload);
+      let response;
+      if (analysisSystem === 'custom' && customFormulaId) {
+        // Use custom formula endpoint
+        response = await analysisAPI.runCustomAnalysis({
+          formula_id: customFormulaId,
+          race_data: raceData
+        });
+      } else {
+        // Use standard analysis endpoint
+        const payload = {
+          race_data: raceData,
+          system: analysisSystem
+        };
+        response = await analysisAPI.runAnalysis(payload);
+      }
       setResults(response.data);
       toast.success('Analysis complete!');
       
