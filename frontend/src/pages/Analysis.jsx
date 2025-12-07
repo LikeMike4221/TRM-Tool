@@ -231,13 +231,13 @@ export const Analysis = () => {
                 <Label className="text-sm font-medium mb-3 block">Analysis System</Label>
                 <div className="grid grid-cols-3 gap-3">
                   <button
-                    onClick={() => setAnalysisSystem('chapter_26')}
+                    onClick={() => setAnalysisSystem('cfs')}
                     className={`p-3 rounded-lg border-2 transition-all ${
-                      analysisSystem === 'chapter_26'
+                      analysisSystem === 'cfs'
                         ? 'border-primary bg-primary/10 text-primary'
                         : 'border-border bg-surface text-text-secondary hover:border-primary/50'
                     }`}
-                    data-testid="system-chapter"
+                    data-testid="system-cfs"
                   >
                     <div className="font-bold text-sm mb-1">CFS</div>
                     <div className="text-xs opacity-80">Form System</div>
