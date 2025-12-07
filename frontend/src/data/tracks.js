@@ -146,6 +146,44 @@ export const getMajorTracks = (countryCode) => {
   return tracks.filter(track => track.major);
 };
 
+// Helper function to group Australian tracks by state
+export const getAustralianTracksByState = () => {
+  const tracks = TRACKS_BY_COUNTRY['AU'] || [];
+  const grouped = {};
+  
+  tracks.forEach(track => {
+    if (!grouped[track.state]) {
+      grouped[track.state] = [];
+    }
+    grouped[track.state].push(track);
+  });
+  
+  // Sort states in logical order
+  const stateOrder = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'NT'];
+  const sortedGrouped = {};
+  stateOrder.forEach(state => {
+    if (grouped[state]) {
+      sortedGrouped[state] = grouped[state];
+    }
+  });
+  
+  return sortedGrouped;
+};
+
+// Helper function to get state full names
+export const getStateFullName = (stateCode) => {
+  const stateNames = {
+    'NSW': 'New South Wales',
+    'VIC': 'Victoria',
+    'QLD': 'Queensland',
+    'SA': 'South Australia',
+    'WA': 'Western Australia',
+    'TAS': 'Tasmania',
+    'NT': 'Northern Territory'
+  };
+  return stateNames[stateCode] || stateCode;
+};
+
 // Helper function to search tracks across all countries
 export const searchTracks = (query) => {
   const results = [];
