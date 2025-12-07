@@ -60,6 +60,8 @@ export const dataAPI = {
   autoFetchRace: (track, raceNumber) => api.get(`/data/auto-fetch/${track}/${raceNumber}`),
   getTodaysMeetings: () => api.get('/data/todays-meetings'),
   getTomorrowsMeetings: () => api.get('/data/tomorrows-meetings'),
+  getMeetingRaces: (track, date) => api.get(`/data/meeting/${track}${date ? `?date=${date}` : ''}`),
+  runFullMeeting: (data) => api.post('/analysis/run-meeting', data),
 };
 
 export const subscriptionAPI = {
