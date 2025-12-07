@@ -49,6 +49,7 @@ export const authAPI = {
 
 export const analysisAPI = {
   runAnalysis: (data) => api.post('/analysis/run', data),
+  runCustomAnalysis: (data) => api.post('/analysis/run-custom', data),
   getHistory: (limit = 20) => api.get(`/analysis/history?limit=${limit}`),
   getAnalysis: (id) => api.get(`/analysis/${id}`),
 };
