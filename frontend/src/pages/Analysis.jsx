@@ -288,7 +288,16 @@ export const Analysis = () => {
                     className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
                     disabled={showingMeetings}
                   >
-                    {showingMeetings ? 'Loading...' : '📅 Today\'s Races'}
+                    {showingMeetings ? 'Loading...' : '📅 Today'}
+                  </Button>
+                  <Button
+                    onClick={showTomorrowsRaces}
+                    variant="outline"
+                    size="sm"
+                    className="border-border text-text-secondary hover:border-primary hover:text-primary text-xs"
+                    disabled={showingMeetings}
+                  >
+                    {showingMeetings ? 'Loading...' : '📅 Tomorrow'}
                   </Button>
                   <Button
                     onClick={autoFetchRace}
