@@ -18,6 +18,17 @@ export const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!ageConfirmed) {
+      toast.error('You must confirm you are 18 years or older');
+      return;
+    }
+    
+    if (!termsAccepted) {
+      toast.error('You must accept the terms and acknowledge gambling risks');
+      return;
+    }
+    
     setLoading(true);
 
     try {
