@@ -197,15 +197,25 @@ export const Analysis = () => {
             <div className="glass rounded-lg p-6 border border-border mb-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-chivo font-bold text-2xl">Race Details</h2>
-                <Button
-                  onClick={loadSampleRace}
-                  variant="outline"
-                  className="border-primary text-primary hover:bg-primary/10"
-                  disabled={loadingSampleData}
-                  data-testid="load-sample-btn"
-                >
-                  {loadingSampleData ? 'Loading...' : 'Load Sample'}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={autoFetchRace}
+                    className="bg-primary text-black font-bold hover:bg-primary/90 hover:shadow-neon transition-all"
+                    disabled={loadingSampleData || !track || !raceNumber}
+                    data-testid="auto-fetch-btn"
+                  >
+                    {loadingSampleData ? 'Fetching...' : '🔍 Auto-Fetch'}
+                  </Button>
+                  <Button
+                    onClick={loadSampleRace}
+                    variant="outline"
+                    className="border-border text-text-secondary hover:border-primary hover:text-primary"
+                    disabled={loadingSampleData}
+                    data-testid="load-sample-btn"
+                  >
+                    Load Sample
+                  </Button>
+                </div>
               </div>
 
               {/* Analysis System Selector */}
