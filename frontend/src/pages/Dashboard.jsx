@@ -108,7 +108,7 @@ export const Dashboard = () => {
           <div className="glass rounded-lg p-8 border border-border hover:border-primary/50 transition-all group">
             <h3 className="font-chivo font-bold text-2xl mb-3">New Analysis</h3>
             <p className="text-text-secondary mb-6">
-              Run comprehensive 26-Chapter analysis on any race
+              Run comprehensive CFS analysis on any race
             </p>
             <Link to="/analysis">
               <Button 
