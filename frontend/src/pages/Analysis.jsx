@@ -31,6 +31,21 @@ export const Analysis = () => {
 
   const [loadingSampleData, setLoadingSampleData] = useState(false);
 
+  // Check for custom formula from session storage
+  useEffect(() => {
+    const formulaId = sessionStorage.getItem('customFormulaId');
+    const formulaName = sessionStorage.getItem('customFormulaName');
+    if (formulaId && formulaName && user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise') {
+      setCustomFormulaId(formulaId);
+      setCustomFormulaName(formulaName);
+      setAnalysisSystem('custom');
+      toast.info(`Using custom formula: ${formulaName}`);
+      // Clear from session storage
+      sessionStorage.removeItem('customFormulaId');
+      sessionStorage.removeItem('customFormulaName');
+    }
+  }, [user]);
+
   const addHorse = () => {
     setHorses([...horses, { 
       name: '', barrier: '', weight: '', jockey: '', trainer: '', current_odds: '',
