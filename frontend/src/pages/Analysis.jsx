@@ -156,6 +156,49 @@ export const Analysis = () => {
                 </Button>
               </div>
 
+              {/* Analysis System Selector */}
+              <div className="mb-6 p-4 bg-surface-highlight rounded-lg border border-border">
+                <Label className="text-sm font-medium mb-3 block">Analysis System</Label>
+                <div className="grid grid-cols-3 gap-3">
+                  <button
+                    onClick={() => setAnalysisSystem('chapter_26')}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      analysisSystem === 'chapter_26'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-surface text-text-secondary hover:border-primary/50'
+                    }`}
+                    data-testid="system-chapter"
+                  >
+                    <div className="font-bold text-sm mb-1">26-Chapter</div>
+                    <div className="text-xs opacity-80">Comprehensive</div>
+                  </button>
+                  <button
+                    onClick={() => setAnalysisSystem('prs')}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      analysisSystem === 'prs'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-surface text-text-secondary hover:border-primary/50'
+                    }`}
+                    data-testid="system-prs"
+                  >
+                    <div className="font-bold text-sm mb-1">PRS</div>
+                    <div className="text-xs opacity-80">Performance</div>
+                  </button>
+                  <button
+                    onClick={() => setAnalysisSystem('hybrid')}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      analysisSystem === 'hybrid'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-surface text-text-secondary hover:border-primary/50'
+                    }`}
+                    data-testid="system-hybrid"
+                  >
+                    <div className="font-bold text-sm mb-1">Hybrid</div>
+                    <div className="text-xs opacity-80">Both Systems</div>
+                  </button>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div className="space-y-2">
                   <Label>Track</Label>
