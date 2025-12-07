@@ -178,7 +178,7 @@ async def run_analysis(
         system_name = "Hybrid"
     else:
         scorer = ChapterScoringSystem()
-        system_name = "26-Chapter"
+        system_name = "CFS"
     
     # Analyze each horse
     results = []
