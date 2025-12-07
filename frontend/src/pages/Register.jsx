@@ -43,7 +43,7 @@ export const Register = () => {
             <img 
               src="https://customer-assets.emergentagent.com/job_horseform/artifacts/3mdgq893_image.png"
               alt="Racing Mail"
-              className="h-20 w-auto drop-shadow-[0_0_20px_rgba(0,255,0,0.4)]"
+              className="h-32 w-auto drop-shadow-[0_0_30px_rgba(0,255,0,0.5)]"
             />
           </div>
           <h1 className="font-chivo font-black text-4xl tracking-tight mb-2">
