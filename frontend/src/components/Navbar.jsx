@@ -25,12 +25,14 @@ export const Navbar = () => {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center space-x-2 group"
+            className="flex items-center space-x-3 group"
             data-testid="logo-link"
           >
-            <div className="w-10 h-10 bg-primary rounded-sm flex items-center justify-center font-chivo font-black text-black text-xl group-hover:shadow-neon transition-all duration-300">
-              R
-            </div>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_horseform/artifacts/3mdgq893_image.png"
+              alt="Racing Mail"
+              className="h-10 w-auto group-hover:drop-shadow-[0_0_15px_rgba(0,255,0,0.5)] transition-all duration-300"
+            />
             <span className="font-chivo font-black text-xl tracking-tight hidden sm:block">
               RACING MAIL
             </span>
