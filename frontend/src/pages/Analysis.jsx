@@ -283,6 +283,26 @@ export const Analysis = () => {
                     <div className="font-bold text-sm mb-1">Hybrid</div>
                     <div className="text-xs opacity-80">Both Systems</div>
                   </button>
+                  {(user?.subscription_tier === 'pro' || user?.subscription_tier === 'enterprise') && (
+                    <button
+                      onClick={() => {
+                        if (!customFormulaId) {
+                          toast.info('Go to Custom Formula Builder to create a formula first');
+                          return;
+                        }
+                        setAnalysisSystem('custom');
+                      }}
+                      className={`p-3 rounded-lg border-2 transition-all ${
+                        analysisSystem === 'custom'
+                          ? 'border-yellow-500 bg-yellow-500/10 text-yellow-500'
+                          : 'border-border bg-surface text-text-secondary hover:border-yellow-500/50'
+                      }`}
+                      data-testid="system-custom"
+                    >
+                      <div className="font-bold text-sm mb-1">Custom</div>
+                      <div className="text-xs opacity-80">{customFormulaName || 'Your Formula'}</div>
+                    </button>
+                  )}
                 </div>
               </div>
 
