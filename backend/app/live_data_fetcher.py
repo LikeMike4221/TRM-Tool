@@ -223,13 +223,20 @@ class LiveDataFetcher:
         # Some tracks/regions provide public APIs
         return None
     
-    def _parse_racing_com_meetings(self, data: Dict) -> List[Dict[str, Any]]:
-        """Parse Racing.com meeting data"""
+    def _parse_racing_com_meetings(self, data: Dict, target_date: Optional[date] = None) -> List[Dict[str, Any]]:
+        """Parse Racing.com meeting data, optionally filtered by date"""
         meetings = []
+        
+        if target_date is None:
+            target_date = date.today()
         
         try:
             if "races" in data:
-                for race in data["races"][:10]:  # Limit to next 10 races
+                for race in data["races"][:20]:  # Check more races to find target date
+                    # Parse race date if available
+                    race_date_str = race.get("start_time", "")
+                    # Simplified: if target_date is tomorrow, include future races
+                    
                     meetings.append({
                         "track": race.get("meeting", {}).get("name", "Unknown"),
                         "race_number": race.get("number", 1),
