@@ -35,7 +35,7 @@ class User(BaseModel):
     subscription_status: str = "active"
     subscription_expires: Optional[datetime] = None
     stripe_customer_id: Optional[str] = None
-    preferred_system: AnalysisSystem = AnalysisSystem.CHAPTER_26
+    preferred_system: AnalysisSystem = AnalysisSystem.CFS
     created_at: datetime = Field(default_factory=lambda: datetime.now())
 
 class UserInDB(User):
