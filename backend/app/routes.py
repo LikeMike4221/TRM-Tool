@@ -18,6 +18,7 @@ from app.auth import (
     decode_token, oauth2_scheme
 )
 from app.chapter_scoring import ChapterScoringSystem
+from app.prs_scoring import PRSSystem
 from app.data_scraper import scraper
 
 logger = logging.getLogger(__name__)
