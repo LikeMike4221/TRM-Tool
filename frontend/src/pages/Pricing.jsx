@@ -75,7 +75,7 @@ export const Pricing = () => {
             CHOOSE YOUR PLAN
           </h1>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto">
-            Start free, upgrade when you're ready. All plans include the powerful 26-Chapter analysis system.
+            Start free, upgrade when you're ready. All plans include professional CFS + PRS analysis systems.
           </p>
         </div>
 
